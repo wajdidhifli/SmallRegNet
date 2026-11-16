@@ -1,0 +1,123 @@
+{
+  "BRCA": {
+    "feature_sets": {
+      "main": {
+        "TFs": 1257,
+        "targets": 2000
+      },
+      "normal_control": {
+        "TFs": 1258,
+        "targets": 2000
+      }
+    },
+    "pools": {
+      "A": {
+        "patients": 150,
+        "sex": {
+          "Female": 150
+        }
+      },
+      "E": {
+        "patients": 100,
+        "sex": {
+          "Female": 100
+        }
+      },
+      "S": {
+        "patients": 829,
+        "sex": {
+          "Female": 829
+        }
+      },
+      "normal_control_A": {
+        "patients": 35,
+        "sex": {
+          "Female": 35
+        }
+      },
+      "normal_control_E": {
+        "patients": 15,
+        "sex": {
+          "Female": 15
+        }
+      },
+      "normal_control_reference": {
+        "patients": 30,
+        "sex": {
+          "Female": 30
+        }
+      },
+      "normal_reference": {
+        "patients": 80,
+        "sex": {
+          "Female": 80
+        }
+      }
+    },
+    "tissue": "breast"
+  },
+  "LUAD": {
+    "feature_sets": {
+      "main": {
+        "TFs": 1222,
+        "targets": 2000
+      },
+      "normal_control": {
+        "TFs": 1220,
+        "targets": 2000
+      }
+    },
+    "pools": {
+      "A": {
+        "patients": 150,
+        "sex": {
+          "Female": 81,
+          "Male": 69
+        }
+      },
+      "E": {
+        "patients": 100,
+        "sex": {
+          "Female": 54,
+          "Male": 46
+        }
+      },
+      "S": {
+        "patients": 263,
+        "sex": {
+          "Female": 141,
+          "Male": 122
+        }
+      },
+      "normal_control_A": {
+        "patients": 35,
+        "sex": {
+          "Female": 12,
+          "Male": 23
+        }
+      },
+      "normal_control_E": {
+        "patients": 15,
+        "sex": {
+          "Female": 5,
+          "Male": 10
+        }
+      },
+      "normal_control_reference": {
+        "patients": 216,
+        "sex": {
+          "Female": 74,
+          "Male": 142
+        }
+      },
+      "normal_reference": {
+        "patients": 266,
+        "sex": {
+          "Female": 91,
+          "Male": 175
+        }
+      }
+    },
+    "tissue": "lung"
+  }
+}

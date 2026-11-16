@@ -1,0 +1,86 @@
+{
+  "status": "WP1_diagnostic_inference_authorized",
+  "protocol_version": "4.1-wp1-v2",
+  "partition_seed": 20261116,
+  "draw_seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "silver_half_seeds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005
+  ],
+  "tumor_sizes": [
+    5,
+    10,
+    20,
+    35,
+    50,
+    100
+  ],
+  "normal_control_sizes": [
+    5,
+    10,
+    20,
+    35
+  ],
+  "adaptation_patients": 150,
+  "evaluation_patients": 100,
+  "normal_control_target_patients": 50,
+  "normal_control_adaptation_patients": 35,
+  "normal_control_evaluation_patients": 15,
+  "sex_policy": {
+    "BRCA": "Female only in normal reference and tumor pools",
+    "LUAD": "All eligible sexes, stratified pools"
+  },
+  "feature_selection": {
+    "fit_pool": "normal_reference_only_separately_for_main_and_normal_control",
+    "min_tpm": 1.0,
+    "min_fraction": 0.2,
+    "max_targets": 2000,
+    "targets": "non-TF, ranked by normal-reference variance, Ensembl ID tie-break",
+    "regulators": "all expressed Lambert v1.01 TFs with nonzero source variance",
+    "expression": "log2(TPM+1), centered and scaled using normal-reference estimates only",
+    "ids": "Ensembl stable IDs; preserve symbols as annotations"
+  },
+  "pyhlicorn": {
+    "commit": "a9b1f5ca4e0164a6a4f73306bb7cf36bed736cda",
+    "min_gene_support": 0.1,
+    "min_coreg_support": 0.1,
+    "max_coreg": 2,
+    "search_thresh": 0.3333333333333333,
+    "n_grn": 100,
+    "cv": false,
+    "sigma": 1.0,
+    "n_jobs": 4,
+    "memory_budget": "16GB",
+    "min_r2": null,
+    "discretization": "explicit per-gene mean centering and population SD within each inference pool; sigma=1",
+    "network_projection": "highest-R2 candidate per target; ties by RMSE then lexical TF lists; signed individual coefficients plus equally allocated cooperative coefficients"
+  },
+  "tissue_transfers": [
+    {
+      "source": "breast",
+      "target": "breast",
+      "cancer": "BRCA"
+    },
+    {
+      "source": "lung",
+      "target": "lung",
+      "cancer": "LUAD"
+    }
+  ],
+  "cross_tissue_transfers_allowed": false,
+  "comparative_adaptation_authorized": false
+}

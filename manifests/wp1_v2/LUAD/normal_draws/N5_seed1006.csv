@@ -1,0 +1,6 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue,tissue,cohort,pool
+GTEX-13QBU-0726-SM-5J2OA,GTEX-13QBU,Female,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_A
+GTEX-13VXT-1426-SM-5LU4B,GTEX-13VXT,Female,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_A
+GTEX-145LT-0326-SM-5LUAD,GTEX-145LT,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_A
+GTEX-O5YW-0526-SM-2YUMX,GTEX-O5YW,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_A
+GTEX-QEG5-1126-SM-33HC2,GTEX-QEG5,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_A

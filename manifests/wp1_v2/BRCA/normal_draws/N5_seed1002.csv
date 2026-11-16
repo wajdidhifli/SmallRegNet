@@ -1,0 +1,6 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue,tissue,cohort,pool
+GTEX-S32W-2026-SM-4AD6E,GTEX-S32W,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-VJWN-0726-SM-3GIJ8,GTEX-VJWN,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-Y8LW-1626-SM-5IFHX,GTEX-Y8LW,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-ZF2S-2026-SM-5E461,GTEX-ZF2S,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-ZVT2-1826-SM-5NQ8W,GTEX-ZVT2,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A

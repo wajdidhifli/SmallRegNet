@@ -39,10 +39,13 @@ def project_best_candidates(records, targets, regulators):
     equally among their TF members; all original records remain the raw output.
     """
     candidates={}
+    target_set,regulator_set=set(targets),set(regulators)
     for row in records:
         target=row['Target']
-        if target not in targets: raise ValueError('Output target outside fixed universe')
-        if not np.isfinite(row.get('R2',np.nan)) or not np.isfinite(row.get('RMSE',np.nan)):
+        if target not in target_set: raise ValueError('Output target outside fixed universe')
+        if row.get('R2') is None or row.get('RMSE') is None:
+            continue
+        if not np.isfinite(row['R2']) or not np.isfinite(row['RMSE']):
             continue
         signature=tuple(tuple(row.get(k) or []) for k in ['coact','corep'])
         coeff_signature=tuple(tuple(row.get(k) or []) for k in ['Coef_Acts','Coef_Reps'])
@@ -56,7 +59,7 @@ def project_best_candidates(records, targets, regulators):
             if len(tfs)!=len(values): raise ValueError('Mismatched coefficients and TFs')
             shared=float(row.get(coop) or 0)/len(tfs) if tfs else 0.
             for tf,value in zip(tfs,values):
-                if tf not in regulators: raise ValueError('Output TF outside fixed universe')
+                if tf not in regulator_set: raise ValueError('Output TF outside fixed universe')
                 if not np.isfinite(value+shared): raise ValueError('Nonfinite output coefficient')
                 w.loc[target,tf]+=float(value)+shared
     return w

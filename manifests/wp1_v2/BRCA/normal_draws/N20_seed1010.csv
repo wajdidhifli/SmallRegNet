@@ -1,0 +1,21 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue,tissue,cohort,pool
+GTEX-11I78-2226-SM-5PNYA,GTEX-11I78,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-11P81-1926-SM-5BC53,GTEX-11P81,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-1211K-1926-SM-5EQLB,GTEX-1211K,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-145ME-1526-SM-5Q5F2,GTEX-145ME,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-RU72-0626-SM-46MUI,GTEX-RU72,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-S32W-2026-SM-4AD6E,GTEX-S32W,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-T5JW-2026-SM-4DM63,GTEX-T5JW,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-U3ZN-1926-SM-4DXSG,GTEX-U3ZN,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-UJHI-1426-SM-3DB9C,GTEX-UJHI,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-WI4N-1426-SM-3LK7H,GTEX-WI4N,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-WRHU-0326-SM-3MJFY,GTEX-WRHU,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-WYVS-1726-SM-3NMAY,GTEX-WYVS,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-X15G-1626-SM-3NMB3,GTEX-X15G,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-Y5LM-1726-SM-4VDSX,GTEX-Y5LM,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-Y8LW-1626-SM-5IFHX,GTEX-Y8LW,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-YB5K-1626-SM-5IFIN,GTEX-YB5K,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-ZAJG-0626-SM-5HL8X,GTEX-ZAJG,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-ZF3C-2326-SM-5S2MZ,GTEX-ZF3C,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-ZVT2-1826-SM-5NQ8W,GTEX-ZVT2,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A
+GTEX-ZYWO-2326-SM-5GZY4,GTEX-ZYWO,Female,GTEX,Normal Tissue,Breast - Mammary Tissue,breast,BRCA,normal_control_A

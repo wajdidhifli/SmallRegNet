@@ -1,0 +1,16 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue,tissue,cohort,pool
+GTEX-11NUK-0826-SM-5HL4U,GTEX-11NUK,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-1339X-0626-SM-5IJER,GTEX-1339X,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-13OW8-1726-SM-5L3GO,GTEX-13OW8,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-13S86-0626-SM-5Q5E7,GTEX-13S86,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-145MN-0926-SM-5NQBT,GTEX-145MN,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-OHPM-0526-SM-2YUMJ,GTEX-OHPM,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-P4QT-0526-SM-2I3EX,GTEX-P4QT,Female,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-QEG4-0526-SM-48TZD,GTEX-QEG4,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-UJHI-0726-SM-3DB92,GTEX-UJHI,Female,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-Y5V6-0226-SM-4V6G7,GTEX-Y5V6,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-YECK-0926-SM-4W214,GTEX-YECK,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-ZF29-1026-SM-4WKGC,GTEX-ZF29,Female,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-ZPU1-0926-SM-57WDO,GTEX-ZPU1,Male,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-ZYFG-0226-SM-5GIDT,GTEX-ZYFG,Female,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E
+GTEX-ZYVF-1726-SM-5E443,GTEX-ZYVF,Female,GTEX,Normal Tissue,Lung,lung,LUAD,normal_control_E

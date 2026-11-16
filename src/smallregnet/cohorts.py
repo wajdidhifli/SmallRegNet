@@ -3,6 +3,27 @@ import re
 import numpy as np
 import pandas as pd
 
+TISSUES = {
+    'BRCA': ('breast', 'Breast - Mammary Tissue', 'Breast Invasive Carcinoma'),
+    'LUAD': ('lung', 'Lung', 'Lung Adenocarcinoma'),
+}
+
+
+def assert_same_tissue(frame, cancer, normal=None):
+    """Validate every biological label; a filename or tissue column is insufficient."""
+    if cancer not in TISSUES or frame.empty:
+        raise ValueError('Supported, nonempty same-tissue cohort required')
+    tissue, normal_label, cancer_label = TISSUES[cancer]
+    expected = {normal_label} if normal is True else {cancer_label} if normal is False else {normal_label,cancer_label}
+    if not set(frame['primary disease or tissue']).issubset(expected):
+        raise ValueError(f'Cross-tissue or wrong disease input rejected for {cancer}')
+    if 'tissue' in frame and not frame.tissue.eq(tissue).all():
+        raise ValueError('Tissue annotation disagrees with cohort disease')
+    if normal is True and (not frame['_study'].eq('GTEX').all() or not frame['_sample_type'].eq('Normal Tissue').all()):
+        raise ValueError('Normal-reference pool contains an ineligible sample')
+    if normal is False and (not frame['_study'].eq('TCGA').all() or not frame['_sample_type'].eq('Primary Tumor').all()):
+        raise ValueError('Tumor pool contains an ineligible sample')
+
 
 def patient_id(sample):
     if re.fullmatch(r'TCGA-[A-Z0-9]{2}-[A-Z0-9]{4}-\d{2}', sample):

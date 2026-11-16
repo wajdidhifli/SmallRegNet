@@ -1,0 +1,522 @@
+[
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "b25b789e0a345691a9cd35e4817f0ccb1c5b3c122d4e850d2b03eef0a5a34899",
+      "expression.csv": "02b5d7465a911d09af5f8f404eebe472c069f3eb7165c0462b061a9084ffec3b",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/prior",
+    "job": "prior",
+    "manifest": "manifests/wp1_v2/BRCA/normal_reference.csv",
+    "manifest_sha256": "19436a3c1c230f9e04139c4e88a27a572a9cb88c6a1e4f0834181cb17d69a769",
+    "patients": 80,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "8780e453489c9ef52e3e14f8c1ebf28da4b5a433da57c34b7b950f6bafc3c036",
+      "expression.csv": "a8451d04f8846bc76f91c9ec275a4842d6bb52050112a3c98583eb8270d54284",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver",
+    "job": "silver",
+    "manifest": "manifests/wp1_v2/BRCA/S.csv",
+    "manifest_sha256": "1ceb09c19a8b58152b114868fe7c4832b0d5f5a3824b1e4ebb78054bd0874af6",
+    "patients": 829,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "ebae8748c9565c29e5083105059d32204e0af50eb2ae02e054b3d964fff79e43",
+      "expression.csv": "1ffcd4ca0155b513837832540c425e3069269b028bd7849becb465abca7699a3",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2001_half1",
+    "job": "silver_seed2001_half1",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2001_half1.csv",
+    "manifest_sha256": "6d287d662f84ae725089ff041fff30f3afb7b1854c005fefa3c5749454d3f808",
+    "patients": 414,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "7371f14665b6ffe41bd8ab164712a77a5deb6ce5dfcf32b5c4bd3046fd6ba1e9",
+      "expression.csv": "19ba6555e9832591860286def25df98a0145e1c932b2eefcf457e4e49613ef36",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2001_half2",
+    "job": "silver_seed2001_half2",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2001_half2.csv",
+    "manifest_sha256": "c3158afca7070e62488edac38e71144b4cf11432c93e172b40cb0b800dfbd2e5",
+    "patients": 415,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "a2edea8df8c26b62cdde9b1a63bacefdfbb3cb5f8fcbec23afe9581e0cc765d7",
+      "expression.csv": "92f88bc015a97eaf258e45a270358d4b22b9ea7c2774a875c274db22d4dbe884",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2002_half1",
+    "job": "silver_seed2002_half1",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2002_half1.csv",
+    "manifest_sha256": "13822687cc31877fa05b72dde0b241147f5c3fe1cc5242081b4249a2e434bd1d",
+    "patients": 414,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "b31d956ccac6b48427701bd6ba2b0985411a9d4f8a22b56d95a20cf21c80ce04",
+      "expression.csv": "bdd98a0e2d660e41cb7cf4859c41e54c92d3c8af281b617bb0292f76d0f00f88",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2002_half2",
+    "job": "silver_seed2002_half2",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2002_half2.csv",
+    "manifest_sha256": "c24c87502f6ee17375e82080c2024da8cae0bcfe88f37b3c45dca87ce14d8055",
+    "patients": 415,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "9d0733af240b068f2d1af75eb4b108e73d380d3b1704db33f01f08da46c5c355",
+      "expression.csv": "1c6c419cb8e21da5d7117cc3513dd432bf57d089d6e1896a9dd6c2ab9ca0968b",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2003_half1",
+    "job": "silver_seed2003_half1",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2003_half1.csv",
+    "manifest_sha256": "1abaa7d72376e6cd879f33f3b6a58ab53cecb8590a26b89203fc2d48b121f8a4",
+    "patients": 414,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "59ead15f7a7bf36fb2dddd7c492407d54023ad5066b560f89a828e37809c68bb",
+      "expression.csv": "eed8888a7fedd07c058d08ff648f82a53234e2f93b453c8fa83f44705317d5ba",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2003_half2",
+    "job": "silver_seed2003_half2",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2003_half2.csv",
+    "manifest_sha256": "f495fe4db3ea45aa48fd20f46e724c82d6d9ebd4502fa5719347184489ac9ee2",
+    "patients": 415,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "6630332fb078973826286294241a98f728b4837614bd4377e54445123051002b",
+      "expression.csv": "caa1517c5ce5201f0b2e9e03a2a42aa35cdf193ee8ad3427a8443db775db691c",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2004_half1",
+    "job": "silver_seed2004_half1",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2004_half1.csv",
+    "manifest_sha256": "7bec2ef5326ab90e6cd1a55f2c251f032986e806739a6d64b17c0d566c125c6b",
+    "patients": 414,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "ef3df50d75aa73e5b89e242eebb4c017601979b1724d33df4f35b6de1d33e997",
+      "expression.csv": "7749d10889b6b0ddb96e0e8298dfbb9a51089237a5854dd7d535b79c652b14f1",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2004_half2",
+    "job": "silver_seed2004_half2",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2004_half2.csv",
+    "manifest_sha256": "1c835925baf7215fd5c8edd03570ca2e0c0d7854e6741717326881a7145cf8fa",
+    "patients": 415,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "73be1b7f8e627643aa44bb3b99c0050e18e9cb06327a91b2f64c35d3321e67d9",
+      "expression.csv": "9a130102882f35f31f3956a877f39cd4ed8c1212843a5e943585cc62976221dd",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2005_half1",
+    "job": "silver_seed2005_half1",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2005_half1.csv",
+    "manifest_sha256": "a9d2784a196dc8098e48d9618cd34617a61c1192b30ead4831a265fb50ef280a",
+    "patients": 414,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1257,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_main.csv",
+    "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+    "input_hashes": {
+      "discrete.csv": "472f096b1f91c8686967b1a17ebbed4fa690a68faf03e25e15246e651e05958e",
+      "expression.csv": "64cec69aa98ccdb7772e106e6a2812626488db47d67b8587b8a66df85e9f569a",
+      "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+      "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/main/silver_seed2005_half2",
+    "job": "silver_seed2005_half2",
+    "manifest": "manifests/wp1_v2/BRCA/silver_halves/seed2005_half2.csv",
+    "manifest_sha256": "1e4daf2aafed3440d03fb2f6c1a520f2c7caddf9f970eccb19aeb0052923ccb6",
+    "patients": 415,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1258,
+    "cancer": "BRCA",
+    "features": "manifests/wp1_v2/BRCA/features_normal_control.csv",
+    "features_sha256": "1e33cd314be8a1aa24feb4b1ed495a5ba6fd5c2755f0ab4c2ae4a78b142396e0",
+    "input_hashes": {
+      "discrete.csv": "6556cffad792a07c15dbae2bb50d357018bd2e871f003ca473e78deb85b24b94",
+      "expression.csv": "fefe3c95694619a2c6ba3b3ebba18aaedca5f15c0c617027cdc56c30918b57f0",
+      "targets.txt": "ddf1345c5876b78d91c569832c5de210d4abf3f69bd1af49e819da6999abf1b7",
+      "tfs.txt": "fcd4c8586b674b2fa8a9443d4fcde172f6d52d7b45156c1a07899202b5775716"
+    },
+    "inputs": "data/processed/wp1_v2/BRCA/normal_control/prior",
+    "job": "prior",
+    "manifest": "manifests/wp1_v2/BRCA/normal_control_reference.csv",
+    "manifest_sha256": "7d6fa123fd86318cd31a25cf2b30482a85ad162166627da4d31be510c9d0df25",
+    "patients": 30,
+    "study": "normal_control",
+    "targets": 2000,
+    "tissue": "breast"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "32e35d94969d9ca53a3439b018f623da3d4c8663ebbc383d3f531f6a38523d12",
+      "expression.csv": "e211e9ee5acaa80fb2cd62bf1a8d12ad021e9b107566059efb081cae736371bb",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/prior",
+    "job": "prior",
+    "manifest": "manifests/wp1_v2/LUAD/normal_reference.csv",
+    "manifest_sha256": "056a0c85cae837299c1923153b782ab02339addfbe12c086668987d81935186b",
+    "patients": 266,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "dd2c2e3c478140e6050b007401709f527eb828b533567ec32efe1c6327aee133",
+      "expression.csv": "ac60902cdebc14ada7b6c9f18f33eccc0d975260fc868f7c2432bd7f24f2d1eb",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver",
+    "job": "silver",
+    "manifest": "manifests/wp1_v2/LUAD/S.csv",
+    "manifest_sha256": "0034eeaf7262695a441e32a30d3b545d31cbee29eaa787da3ad28121a8af4983",
+    "patients": 263,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "065102e5e6bd731e42454c9c962984a50d219cc92360e89d3524c8c173cf32b3",
+      "expression.csv": "6e97b8a0a9d2f78e98468f5846e70c676e6ed527a9f75746915301654bd64b78",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2001_half1",
+    "job": "silver_seed2001_half1",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2001_half1.csv",
+    "manifest_sha256": "8b254c933854e1675f9b5af4d024bac45b5ac883eef99765b9682aa8f1edab41",
+    "patients": 131,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "3ee708eb8270c6fc388c108cb77062a53f56144938711a7ead3e8da1751c665f",
+      "expression.csv": "0e2372d9c86f2fe829d39f11052e7cc0cbde52d3f8820ea6eebf3ea60b81bd2b",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2001_half2",
+    "job": "silver_seed2001_half2",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2001_half2.csv",
+    "manifest_sha256": "f580d021fc6d39a0274fbc47d7c32959a004ac8e08f10123a9a9737ed1d5065d",
+    "patients": 132,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "dd5bba4ac7f8981cad364e665a5d5161e8ddcd4f9fb4bb3ad8795681da26c5d7",
+      "expression.csv": "2d274525a52782d00058a38a4951fff8491bf1999b26c199527dd0a5c705f2de",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2002_half1",
+    "job": "silver_seed2002_half1",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2002_half1.csv",
+    "manifest_sha256": "346a698eea396e35939b964890e812209dfe37c981c377de4610a22b859ccefc",
+    "patients": 131,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "6b15623d03c1ed03ac94bca61578661c899076a91c1faf9ffdddb0b1e500f178",
+      "expression.csv": "625e4b4d97c331e91bfffaeaa656e251cbccb59dccfe1e69f1ab4319351d0d1b",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2002_half2",
+    "job": "silver_seed2002_half2",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2002_half2.csv",
+    "manifest_sha256": "bb0a64ea340f537cb70ec70f7fb8ce09d1bbc6217878eaeff22d01e334b583e8",
+    "patients": 132,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "040f2f59bf43c4c97d78e1da4c84cef4d8ca709c068499395385f302fd7207c3",
+      "expression.csv": "632cb0de8a3be5a4b0e1389d4141ac2a92dbaa5ec1670e1b71b111ed2bdecfc6",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2003_half1",
+    "job": "silver_seed2003_half1",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2003_half1.csv",
+    "manifest_sha256": "b4f335f2543479a9fbec642bf1e8b64975d341a3193e2ddf79fffd1664a23bec",
+    "patients": 131,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "fbe47064f1eaa480882ec5f0a7f11be063f308bf15aa5cd31236608d6302c26b",
+      "expression.csv": "9425bbde51444a59605ae695bba0bd361b7e8d0887eb7dd94b100d89da911239",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2003_half2",
+    "job": "silver_seed2003_half2",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2003_half2.csv",
+    "manifest_sha256": "6646ef75e4c2ecd2853545acacd57a24be1437ed0484f836ec0a58f5774b4493",
+    "patients": 132,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "1852a1c59a0eb9d2f72fefa1e1f6b5fbaf6c0f4212984fa4984d7799e69ce69e",
+      "expression.csv": "b0276be4a525f3636b0722625517f902d0422be0a9cbff5e514c0ac9167f61db",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2004_half1",
+    "job": "silver_seed2004_half1",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2004_half1.csv",
+    "manifest_sha256": "ca8456ceb95977dd3b48ef69446744ad23c0ab558f7e14defd74777b8eee2f41",
+    "patients": 131,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "88919610dcc236c4761dd9bb3dc550cfbe3dff7f92e1361bc63d8b8dbe867554",
+      "expression.csv": "3de3ed392f6dbdd72ff6a3f557109e5921c1b88bcdee312cf28d278b1f91c621",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2004_half2",
+    "job": "silver_seed2004_half2",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2004_half2.csv",
+    "manifest_sha256": "5288ad4490ce4e56b4db8ea6bd60417a29445297cbae030b0e1a8ba9188b692b",
+    "patients": 132,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "548b2224c07aead01a7ecf814a53eb58e93031905bdf7193e49fc2472813d6c2",
+      "expression.csv": "cda1a1c575ad9d96d962c485c95f9b60b4c09c48d0bb1e58b0d71705b2f0d909",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2005_half1",
+    "job": "silver_seed2005_half1",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2005_half1.csv",
+    "manifest_sha256": "68a099a0f221b5a419b9ed95dc533497c0c882f4fc16b8cd8942df2058d01450",
+    "patients": 131,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1222,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_main.csv",
+    "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "input_hashes": {
+      "discrete.csv": "36f1efa55227c642736d591e54f979d20251e88ec17284a1b6e967418741a0dd",
+      "expression.csv": "ceb9e07dbf42dcdcc139886516f75e785ed7a50f8d5e641fd079ae8fc843e71d",
+      "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+      "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/main/silver_seed2005_half2",
+    "job": "silver_seed2005_half2",
+    "manifest": "manifests/wp1_v2/LUAD/silver_halves/seed2005_half2.csv",
+    "manifest_sha256": "08df5c75ad9de88b9db396ad0ea75b0e94f5cc6983c327ea320d468460478b31",
+    "patients": 132,
+    "study": "main",
+    "targets": 2000,
+    "tissue": "lung"
+  },
+  {
+    "TFs": 1220,
+    "cancer": "LUAD",
+    "features": "manifests/wp1_v2/LUAD/features_normal_control.csv",
+    "features_sha256": "f45bbef2e3b7eba56d5358fb72cf0420f032ce8422fa22f763366adcd2aa4955",
+    "input_hashes": {
+      "discrete.csv": "a01936e0a486ddc71df33d6269a25e9acc3b3b4b72d3428b8d2f59e12117cbcc",
+      "expression.csv": "73597f5eaf3379bd4f2543ccef692f40bf5f6a687cbf95cdd7c18563ee994a30",
+      "targets.txt": "45b6db830f244fcd592f8f168ef786e4f24792c28d85fd45e1d4b3d3c54db375",
+      "tfs.txt": "10ee7e6855fe3627d0f70326eb80ed313151d970a26d537da807d2fff8fb0626"
+    },
+    "inputs": "data/processed/wp1_v2/LUAD/normal_control/prior",
+    "job": "prior",
+    "manifest": "manifests/wp1_v2/LUAD/normal_control_reference.csv",
+    "manifest_sha256": "26fdc8d8df558594bb80db978c9106c4f0f4fe7a4b78afc74708dae1a2e98f2e",
+    "patients": 216,
+    "study": "normal_control",
+    "targets": 2000,
+    "tissue": "lung"
+  }
+]
