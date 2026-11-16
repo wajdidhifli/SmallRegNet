@@ -1,0 +1,6 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue
+GTEX-11EI6-0826-SM-5985V,GTEX-11EI6,Male,GTEX,Normal Tissue,Lung
+GTEX-11P81-0226-SM-5HL5M,GTEX-11P81,Female,GTEX,Normal Tissue,Lung
+GTEX-13N1W-0726-SM-5MR57,GTEX-13N1W,Male,GTEX,Normal Tissue,Lung
+GTEX-145LT-0326-SM-5LUAD,GTEX-145LT,Male,GTEX,Normal Tissue,Lung
+GTEX-RWS6-0226-SM-2XCA9,GTEX-RWS6,Female,GTEX,Normal Tissue,Lung

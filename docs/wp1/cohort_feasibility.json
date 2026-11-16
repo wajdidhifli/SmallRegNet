@@ -1,0 +1,107 @@
+{
+  "BRCA": {
+    "A": {
+      "patients": 150,
+      "sex": {
+        "Female": 148,
+        "Male": 2
+      }
+    },
+    "E": {
+      "patients": 100,
+      "sex": {
+        "Female": 99,
+        "Male": 1
+      }
+    },
+    "S": {
+      "patients": 842,
+      "sex": {
+        "Female": 832,
+        "Male": 9,
+        "Unknown": 1
+      }
+    },
+    "normal_control_A": {
+      "patients": 35,
+      "sex": {
+        "Female": 15,
+        "Male": 20
+      }
+    },
+    "normal_control_E": {
+      "patients": 15,
+      "sex": {
+        "Female": 7,
+        "Male": 8
+      }
+    },
+    "normal_control_reference": {
+      "patients": 129,
+      "sex": {
+        "Female": 58,
+        "Male": 71
+      }
+    },
+    "normal_reference": {
+      "patients": 179,
+      "sex": {
+        "Female": 80,
+        "Male": 99
+      }
+    },
+    "primary_N35_feasible": true
+  },
+  "LUAD": {
+    "A": {
+      "patients": 150,
+      "sex": {
+        "Female": 81,
+        "Male": 69
+      }
+    },
+    "E": {
+      "patients": 100,
+      "sex": {
+        "Female": 54,
+        "Male": 46
+      }
+    },
+    "S": {
+      "patients": 263,
+      "sex": {
+        "Female": 141,
+        "Male": 122
+      }
+    },
+    "normal_control_A": {
+      "patients": 35,
+      "sex": {
+        "Female": 12,
+        "Male": 23
+      }
+    },
+    "normal_control_E": {
+      "patients": 15,
+      "sex": {
+        "Female": 5,
+        "Male": 10
+      }
+    },
+    "normal_control_reference": {
+      "patients": 216,
+      "sex": {
+        "Female": 74,
+        "Male": 142
+      }
+    },
+    "normal_reference": {
+      "patients": 266,
+      "sex": {
+        "Female": 91,
+        "Male": 175
+      }
+    },
+    "primary_N35_feasible": true
+  }
+}

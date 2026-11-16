@@ -1,0 +1,2 @@
+   sigma  min_coreg_support  eligible_tfs  active_cell_pct  singletons  pairs  triples  total_candidates  within_group_multitf                                  status  enumeration_seconds
+supplied                0.1          1250            33.32        1250 320079  4678671           5000000                  True incomplete (>= 5,000,000 candidate cap)                4.833

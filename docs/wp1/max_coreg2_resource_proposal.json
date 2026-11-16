@@ -1,0 +1,82 @@
+[
+  {
+    "tissue": "BRCA",
+    "study": "main",
+    "proposal_only": true,
+    "max_coreg": 2,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.1,
+        "eligible_tfs": 1247,
+        "active_cell_pct": 33.6,
+        "singletons": 1247,
+        "pairs": 418349,
+        "total_candidates": 419596,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.241
+      }
+    ]
+  },
+  {
+    "tissue": "BRCA",
+    "study": "normal_control",
+    "proposal_only": true,
+    "max_coreg": 2,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.1,
+        "eligible_tfs": 1250,
+        "active_cell_pct": 33.32,
+        "singletons": 1250,
+        "pairs": 417088,
+        "total_candidates": 418338,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.223
+      }
+    ]
+  },
+  {
+    "tissue": "LUAD",
+    "study": "main",
+    "proposal_only": true,
+    "max_coreg": 2,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.1,
+        "eligible_tfs": 1203,
+        "active_cell_pct": 28.43,
+        "singletons": 1203,
+        "pairs": 83885,
+        "total_candidates": 85088,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.115
+      }
+    ]
+  },
+  {
+    "tissue": "LUAD",
+    "study": "normal_control",
+    "proposal_only": true,
+    "max_coreg": 2,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.1,
+        "eligible_tfs": 1199,
+        "active_cell_pct": 28.13,
+        "singletons": 1199,
+        "pairs": 85174,
+        "total_candidates": 86373,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.113
+      }
+    ]
+  }
+]

@@ -1,0 +1,143 @@
+{
+  "BRCA": {
+    "A": {
+      "patients": 150,
+      "sex": {
+        "Female": 148,
+        "Male": 2
+      }
+    },
+    "S": {
+      "patients": 842,
+      "sex": {
+        "Female": 832,
+        "Male": 9,
+        "Unknown": 1
+      }
+    },
+    "E": {
+      "patients": 100,
+      "sex": {
+        "Female": 99,
+        "Male": 1
+      }
+    },
+    "normal_reference": {
+      "patients": 179,
+      "sex": {
+        "Male": 99,
+        "Female": 80
+      }
+    },
+    "normal_control_reference": {
+      "patients": 129,
+      "sex": {
+        "Male": 71,
+        "Female": 58
+      }
+    },
+    "normal_control_A": {
+      "patients": 35,
+      "sex": {
+        "Male": 20,
+        "Female": 15
+      }
+    },
+    "normal_control_E": {
+      "patients": 15,
+      "sex": {
+        "Male": 8,
+        "Female": 7
+      }
+    },
+    "primary_N35_feasible": true
+  },
+  "LUAD": {
+    "A": {
+      "patients": 150,
+      "sex": {
+        "Female": 81,
+        "Male": 69
+      }
+    },
+    "S": {
+      "patients": 263,
+      "sex": {
+        "Female": 141,
+        "Male": 122
+      }
+    },
+    "E": {
+      "patients": 100,
+      "sex": {
+        "Female": 54,
+        "Male": 46
+      }
+    },
+    "normal_reference": {
+      "patients": 266,
+      "sex": {
+        "Male": 175,
+        "Female": 91
+      }
+    },
+    "normal_control_reference": {
+      "patients": 216,
+      "sex": {
+        "Male": 142,
+        "Female": 74
+      }
+    },
+    "normal_control_A": {
+      "patients": 35,
+      "sex": {
+        "Male": 23,
+        "Female": 12
+      }
+    },
+    "normal_control_E": {
+      "patients": 15,
+      "sex": {
+        "Male": 10,
+        "Female": 5
+      }
+    },
+    "primary_N35_feasible": true
+  }
+}
+{
+  "BRCA": {
+    "genes": 60498,
+    "samples": 1271,
+    "expression_sha256": "437cc78f60c78949ec10020bc000ac39174a482b1aa318ec673862846c46c01b",
+    "feature_sets": {
+      "main": {
+        "TFs": 1247,
+        "targets": 2000,
+        "reference_patients": 179
+      },
+      "normal_control": {
+        "TFs": 1250,
+        "targets": 2000,
+        "reference_patients": 129
+      }
+    }
+  },
+  "LUAD": {
+    "genes": 60498,
+    "samples": 779,
+    "expression_sha256": "46c44314802b6b61bd660d4a3bbb59f2697946c1a00df3815adaf2dfdd5a7762",
+    "feature_sets": {
+      "main": {
+        "TFs": 1222,
+        "targets": 2000,
+        "reference_patients": 266
+      },
+      "normal_control": {
+        "TFs": 1220,
+        "targets": 2000,
+        "reference_patients": 216
+      }
+    }
+  }
+}

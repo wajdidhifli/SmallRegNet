@@ -1,0 +1,169 @@
+{
+  "python": "3.12.9 | packaged by Anaconda, Inc. | (main, Feb  6 2025, 12:55:12) [Clang 14.0.6 ]",
+  "platform": "macOS-26.3.1-arm64-arm-64bit",
+  "packages": {
+    "numpy": "2.0.2",
+    "pandas": "2.2.3",
+    "scipy": "1.15.2",
+    "scikit-learn": "1.6.1",
+    "torch": "2.5.1",
+    "pyhlicorn": "0.1.2",
+    "progressbar2": null,
+    "progressbar": "2.5",
+    "implicit": "0.7.2",
+    "cvxpy": "1.8.2"
+  },
+  "pyhlicorn": {
+    "commit": "a9b1f5ca4e0164a6a4f73306bb7cf36bed736cda",
+    "status": "",
+    "files": [
+      {
+        "file": "pyhlicorn/__init__.py",
+        "source_sha256": "fe97c91d584732fe2b686b7a4ef65890027bd6d51cc90c511c7f24f80919b0b6",
+        "installed_sha256": "fe97c91d584732fe2b686b7a4ef65890027bd6d51cc90c511c7f24f80919b0b6"
+      },
+      {
+        "file": "pyhlicorn/_serialization.py",
+        "source_sha256": "4ac070519809eb8a8c2404a37f11afa84ffb49911cf705dd52ed35d5ce6968f4",
+        "installed_sha256": "4ac070519809eb8a8c2404a37f11afa84ffb49911cf705dd52ed35d5ce6968f4"
+      },
+      {
+        "file": "pyhlicorn/cli.py",
+        "source_sha256": "700b9f628e49339d967a41a3e6b999d50ab9dfdd8bb04ca8486362f97b0c4362",
+        "installed_sha256": "700b9f628e49339d967a41a3e6b999d50ab9dfdd8bb04ca8486362f97b0c4362"
+      },
+      {
+        "file": "pyhlicorn/core/__init__.py",
+        "source_sha256": "7adf47f64e4f28597bd21bdaccbd87c684d87192787e45d94f8821468df2ad72",
+        "installed_sha256": "7adf47f64e4f28597bd21bdaccbd87c684d87192787e45d94f8821468df2ad72"
+      },
+      {
+        "file": "pyhlicorn/core/hlicorn.py",
+        "source_sha256": "d4b38562d6cc4d0bf7a659572eca21570b535efc417b5debcc37f3ec79843393",
+        "installed_sha256": "d4b38562d6cc4d0bf7a659572eca21570b535efc417b5debcc37f3ec79843393"
+      },
+      {
+        "file": "pyhlicorn/core/inference.py",
+        "source_sha256": "23df2dcf63c07231a24e1285822c91818de73c73eaf6df08827aa4e5baf04d8d",
+        "installed_sha256": "23df2dcf63c07231a24e1285822c91818de73c73eaf6df08827aa4e5baf04d8d"
+      },
+      {
+        "file": "pyhlicorn/core/memory.py",
+        "source_sha256": "a248519b3d37851333a998ab207a7a4ab4fa825ac93a74697284dbbddd4f15b6",
+        "installed_sha256": "a248519b3d37851333a998ab207a7a4ab4fa825ac93a74697284dbbddd4f15b6"
+      },
+      {
+        "file": "pyhlicorn/core/network.py",
+        "source_sha256": "6452f5b1b3a5fd2bcdb2461be739a10d2b4d8c516d79dc562ce13b6d691b6802",
+        "installed_sha256": "6452f5b1b3a5fd2bcdb2461be739a10d2b4d8c516d79dc562ce13b6d691b6802"
+      },
+      {
+        "file": "pyhlicorn/core/oneGeneHlicorn.py",
+        "source_sha256": "d62855017f71e90d1a758acba4bc6b4e4af19c4278bfe2aefb88027eea0159fb",
+        "installed_sha256": "d62855017f71e90d1a758acba4bc6b4e4af19c4278bfe2aefb88027eea0159fb"
+      },
+      {
+        "file": "pyhlicorn/core/spark_backend.py",
+        "source_sha256": "28b76948c20630ee734821668759ebbc8e024c83f7fe3da3afa85d45c3bce51b",
+        "installed_sha256": "28b76948c20630ee734821668759ebbc8e024c83f7fe3da3afa85d45c3bce51b"
+      },
+      {
+        "file": "pyhlicorn/cpylibs/__init__.py",
+        "source_sha256": "e11c3361216bce744798fba5ad3511629001cddcba339fb1da811fb8fafc2eb0",
+        "installed_sha256": "e11c3361216bce744798fba5ad3511629001cddcba339fb1da811fb8fafc2eb0"
+      },
+      {
+        "file": "pyhlicorn/data/__init__.py",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "installed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "pyhlicorn/during_inference/__LinearModel.py",
+        "source_sha256": "04ab4d6eba0995c57d95aa5f6b9e435771a924cfebcbc7c405aac90cfe39dd51",
+        "installed_sha256": "04ab4d6eba0995c57d95aa5f6b9e435771a924cfebcbc7c405aac90cfe39dd51"
+      },
+      {
+        "file": "pyhlicorn/during_inference/__comblicorn.py",
+        "source_sha256": "3a2a68e9c68f64a73f1dac5f9f8bf0075514eedf131aa1217671ff17bbeb2a7b",
+        "installed_sha256": "3a2a68e9c68f64a73f1dac5f9f8bf0075514eedf131aa1217671ff17bbeb2a7b"
+      },
+      {
+        "file": "pyhlicorn/during_inference/__eand.py",
+        "source_sha256": "638c2f36bacc08a124ca1a0edc59476e4aa8d07d930f6fe74f6d711b6ac399f0",
+        "installed_sha256": "638c2f36bacc08a124ca1a0edc59476e4aa8d07d930f6fe74f6d711b6ac399f0"
+      },
+      {
+        "file": "pyhlicorn/during_inference/__init__.py",
+        "source_sha256": "5174714f9430db1735613930297e66efdb85871911e33303dc1473906907b73b",
+        "installed_sha256": "5174714f9430db1735613930297e66efdb85871911e33303dc1473906907b73b"
+      },
+      {
+        "file": "pyhlicorn/post_inference/__init__.py",
+        "source_sha256": "a157dd0a6a17956f4a78067aaf76e8d09a98f9ef845f37b16677ded01c700c4b",
+        "installed_sha256": "a157dd0a6a17956f4a78067aaf76e8d09a98f9ef845f37b16677ded01c700c4b"
+      },
+      {
+        "file": "pyhlicorn/post_inference/_adjacency_list.py",
+        "source_sha256": "f60ea7f4bab0345b64b8d3de00a981ee3bc140317541b92e88d6f1e78fb5459f",
+        "installed_sha256": "f60ea7f4bab0345b64b8d3de00a981ee3bc140317541b92e88d6f1e78fb5459f"
+      },
+      {
+        "file": "pyhlicorn/post_inference/_coregulators.py",
+        "source_sha256": "2bf8e25cd9d3495fbec854261671ecd743fdcc944148afed31ce6edc405e89f6",
+        "installed_sha256": "2bf8e25cd9d3495fbec854261671ecd743fdcc944148afed31ce6edc405e89f6"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/__init__.py",
+        "source_sha256": "f6fcef534e08ee1e577e62eb28bb40dc456c78183dc81aa7fecdecfcff2018c4",
+        "installed_sha256": "f6fcef534e08ee1e577e62eb28bb40dc456c78183dc81aa7fecdecfcff2018c4"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/candidate_store.py",
+        "source_sha256": "014e85d7b7a11406e12be7bacbc81a2b966100b0eab63f63af3cc4dee35f08a8",
+        "installed_sha256": "014e85d7b7a11406e12be7bacbc81a2b966100b0eab63f63af3cc4dee35f08a8"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/mining_guard.py",
+        "source_sha256": "cdf74fd109cd7d45e32bffba01dfd7c8485623aae3ca14a12f4494f4ffe48472",
+        "installed_sha256": "cdf74fd109cd7d45e32bffba01dfd7c8485623aae3ca14a12f4494f4ffe48472"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/patterns.py",
+        "source_sha256": "0788a6218c716bc3d610580c7996817b347326d1b2548c1e1f7fb0eda2098fdd",
+        "installed_sha256": "0788a6218c716bc3d610580c7996817b347326d1b2548c1e1f7fb0eda2098fdd"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/preprocessing.py",
+        "source_sha256": "0665e0a93a7a82044b3a9ffef7f129cb580ae33e3b37e8df4d0f433eca67a6aa",
+        "installed_sha256": "0665e0a93a7a82044b3a9ffef7f129cb580ae33e3b37e8df4d0f433eca67a6aa"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/profiler.py",
+        "source_sha256": "81508b8ab207c37c4848417c4df7f6f6048e1031d79947540a315916ceaeea3f",
+        "installed_sha256": "81508b8ab207c37c4848417c4df7f6f6048e1031d79947540a315916ceaeea3f"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/utils.py",
+        "source_sha256": "ddef07693d875743a84277ced1c898a360dbae9e393c80047d9a7b546474995b",
+        "installed_sha256": "ddef07693d875743a84277ced1c898a360dbae9e393c80047d9a7b546474995b"
+      },
+      {
+        "file": "pyhlicorn/pre_inference/vertical_mining.py",
+        "source_sha256": "5df10830c4688c372b2fdcbbb59937e94e57921cf3eaeb3e976ae43568ee692a",
+        "installed_sha256": "5df10830c4688c372b2fdcbbb59937e94e57921cf3eaeb3e976ae43568ee692a"
+      }
+    ],
+    "native_files": {
+      "cpylibs/comblicorn.cpython-312-darwin.so": "196d47785f6fa71f0e9fd3b417c0c01636af6febf3dfb7c53b05c75aeaa2fed7"
+    }
+  },
+  "netrex": {
+    "commit": "6c1d5856498ca229a8a1a41206827b1439fdac3b",
+    "source_url": "https://github.com/ncbi/NetREX",
+    "files": {
+      "external/netrex/README.md": "7f6bcb6a7fc87addfa272f48fa5a4b17b0d497ab58b5764a6e5e3fd332d7bc42",
+      "external/netrex/NetREX.py": "23d9b354f8bbfea3dd9272eeeb60a8902a4f8c571cd09f1eedc62f2a6928a9a6"
+    }
+  },
+  "progressbar_origin": "/Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/progressbar/__init__.py"
+}

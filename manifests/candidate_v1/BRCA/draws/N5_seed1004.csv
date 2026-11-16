@@ -1,0 +1,6 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue
+TCGA-3C-AALJ-01,TCGA-3C-AALJ,Female,TCGA,Primary Tumor,Breast Invasive Carcinoma
+TCGA-A2-A3XT-01,TCGA-A2-A3XT,Female,TCGA,Primary Tumor,Breast Invasive Carcinoma
+TCGA-A2-A3XY-01,TCGA-A2-A3XY,Female,TCGA,Primary Tumor,Breast Invasive Carcinoma
+TCGA-A7-A3IZ-01,TCGA-A7-A3IZ,Female,TCGA,Primary Tumor,Breast Invasive Carcinoma
+TCGA-D8-A73X-01,TCGA-D8-A73X,Female,TCGA,Primary Tumor,Breast Invasive Carcinoma

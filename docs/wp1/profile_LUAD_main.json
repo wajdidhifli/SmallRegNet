@@ -1,0 +1,23 @@
+{
+  "elapsed_seconds": 1.568145208992064,
+  "no_GRN_inference": true,
+  "profile": [
+    {
+      "active_cell_pct": 28.43,
+      "eligible_tfs": 1203,
+      "enumeration_seconds": 1.448,
+      "min_coreg_support": 0.1,
+      "pairs": 83450,
+      "sigma": "supplied",
+      "singletons": 1203,
+      "status": "complete",
+      "total_candidates": 521117,
+      "triples": 436464,
+      "within_group_multitf": true
+    }
+  ],
+  "resource_caps": {
+    "candidates_per_cell": 5000000,
+    "seconds_per_cell": 10
+  }
+}

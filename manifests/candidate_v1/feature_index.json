@@ -1,0 +1,9 @@
+{
+  "files": {
+    "manifests/candidate_v1/BRCA/features_main.csv": "5a6d042e7fed50163592912a7538e8366056b34281f1ea91f9a2d1a4538e0ee5",
+    "manifests/candidate_v1/BRCA/features_normal_control.csv": "98bbf3168c0d0df3539e940cd791b4996fc46ffe4b8a07b08f2031bf6037960c",
+    "manifests/candidate_v1/LUAD/features_main.csv": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+    "manifests/candidate_v1/LUAD/features_normal_control.csv": "f45bbef2e3b7eba56d5358fb72cf0420f032ce8422fa22f763366adcd2aa4955"
+  },
+  "status": "candidate_not_approved"
+}

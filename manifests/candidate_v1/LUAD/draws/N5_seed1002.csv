@@ -1,0 +1,6 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue
+TCGA-55-6970-01,TCGA-55-6970,Female,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-69-7980-01,TCGA-69-7980,Female,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-75-5122-01,TCGA-75-5122,Male,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-86-6562-01,TCGA-86-6562,Male,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-86-A4P8-01,TCGA-86-A4P8,Female,TCGA,Primary Tumor,Lung Adenocarcinoma

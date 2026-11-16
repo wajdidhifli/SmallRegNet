@@ -1,0 +1,11 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue
+TCGA-49-4487-01,TCGA-49-4487,Female,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-50-5930-01,TCGA-50-5930,Male,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-50-6595-01,TCGA-50-6595,Female,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-55-6987-01,TCGA-55-6987,Male,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-55-7994-01,TCGA-55-7994,Male,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-55-8511-01,TCGA-55-8511,Female,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-55-8614-01,TCGA-55-8614,Male,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-69-8253-01,TCGA-69-8253,Female,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-78-7220-01,TCGA-78-7220,Female,TCGA,Primary Tumor,Lung Adenocarcinoma
+TCGA-86-7713-01,TCGA-86-7713,Male,TCGA,Primary Tumor,Lung Adenocarcinoma

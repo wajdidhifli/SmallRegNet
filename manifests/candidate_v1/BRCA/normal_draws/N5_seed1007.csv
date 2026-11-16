@@ -1,0 +1,6 @@
+sample_id,patient_id,sex,_study,_sample_type,primary disease or tissue
+GTEX-11ILO-2226-SM-5A5L1,GTEX-11ILO,Female,GTEX,Normal Tissue,Breast - Mammary Tissue
+GTEX-11P81-1926-SM-5BC53,GTEX-11P81,Female,GTEX,Normal Tissue,Breast - Mammary Tissue
+GTEX-VUSG-2226-SM-4KKZO,GTEX-VUSG,Male,GTEX,Normal Tissue,Breast - Mammary Tissue
+GTEX-Y5V6-2126-SM-4WWFX,GTEX-Y5V6,Male,GTEX,Normal Tissue,Breast - Mammary Tissue
+GTEX-ZWKS-2826-SM-5NQ74,GTEX-ZWKS,Male,GTEX,Normal Tissue,Breast - Mammary Tissue

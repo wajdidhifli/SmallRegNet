@@ -1,0 +1,15 @@
+{
+  "analysis_unit": "log2(TPM+1); normal-reference-only standardization",
+  "archive_sha256": "a8c36cb16ef82eccb0b6e1e62a2af3ab9d54c1f56735bc59dfac4cbbe2391d4d",
+  "dataset_version": "2016-09-03",
+  "no_study_networks_generated": true,
+  "raw_files": {
+    "TcgaTargetGTEX_phenotype.txt.gz": "ba4d4461cff0fe5e91cc3e58f793aa47ff3c5d6fbf77d65ccff5a07231aaf2db",
+    "TcgaTargetGtex_rsem_gene_tpm.gz": "a8c36cb16ef82eccb0b6e1e62a2af3ab9d54c1f56735bc59dfac4cbbe2391d4d",
+    "TcgaTargetGtex_rsem_gene_tpm.json": "8f269199fe29f3b906a4874f87ef0be4256e4aa9a6a4a5cd4f7b9e99d638d41b",
+    "gencode.v23.annotation.gene.probemap": "6783ea58791ae876efb697889a042cc7be8e32e40fc01191c622ef25d9416931",
+    "humantfs_v1.01.csv": "5438940ddef71b6fb8017af609e7599338159f47e2e03ca0439dc0711a8d4cc9"
+  },
+  "source_unit": "log2(TPM+0.001)",
+  "source_url": "https://toil-xena-hub.s3.us-east-1.amazonaws.com/download/TcgaTargetGtex_rsem_gene_tpm.gz"
+}

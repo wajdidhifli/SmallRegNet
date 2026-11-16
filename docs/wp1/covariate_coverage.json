@@ -1,0 +1,30 @@
+{
+  "BRCA": {
+    "reference_donors": 179,
+    "independent_GTex_metadata_matched": 179,
+    "patient_id_disagreements": 0,
+    "sex_disagreements": 0,
+    "age_available": false,
+    "purity_available": false
+  },
+  "LUAD": {
+    "reference_donors": 266,
+    "independent_GTex_metadata_matched": 266,
+    "patient_id_disagreements": 0,
+    "sex_disagreements": 0,
+    "age_available": false,
+    "purity_available": false
+  },
+  "source": {
+    "url": "https://toil-xena-hub.s3.us-east-1.amazonaws.com/download/GTEX_phenotype.gz",
+    "sha256": "dcfa8391588151c2273e36c3fe16e1103120a8d8202df2c147e9c74884dead0d",
+    "columns": [
+      "body_site_detail (SMTSD)",
+      "_primary_site",
+      "_gender",
+      "_patient",
+      "_cohort"
+    ],
+    "TCGA_extended_covariates": "TCGA_TARGET_phenotype.gz and TCGA_phenotype.gz endpoints returned HTTP403; no fabricated covariates"
+  }
+}

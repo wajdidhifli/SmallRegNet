@@ -1,0 +1,36 @@
+{
+  "BRCA": {
+    "expression_sha256": "437cc78f60c78949ec10020bc000ac39174a482b1aa318ec673862846c46c01b",
+    "feature_sets": {
+      "main": {
+        "TFs": 1247,
+        "reference_patients": 179,
+        "targets": 2000
+      },
+      "normal_control": {
+        "TFs": 1250,
+        "reference_patients": 129,
+        "targets": 2000
+      }
+    },
+    "genes": 60498,
+    "samples": 1271
+  },
+  "LUAD": {
+    "expression_sha256": "46c44314802b6b61bd660d4a3bbb59f2697946c1a00df3815adaf2dfdd5a7762",
+    "feature_sets": {
+      "main": {
+        "TFs": 1222,
+        "reference_patients": 266,
+        "targets": 2000
+      },
+      "normal_control": {
+        "TFs": 1220,
+        "reference_patients": 216,
+        "targets": 2000
+      }
+    },
+    "genes": 60498,
+    "samples": 779
+  }
+}

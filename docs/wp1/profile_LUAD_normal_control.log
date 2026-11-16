@@ -1,0 +1,2 @@
+   sigma  min_coreg_support  eligible_tfs  active_cell_pct  singletons  pairs  triples  total_candidates  within_group_multitf   status  enumeration_seconds
+supplied                0.1          1199            28.13        1199  83527   569057            653783                  True complete                  1.5
