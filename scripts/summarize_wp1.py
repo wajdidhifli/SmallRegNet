@@ -1,5 +1,6 @@
 """Summarize completed frozen diagnostics; no adaptation selection or claims."""
 import json
+import argparse
 from pathlib import Path
 import sys
 import numpy as np
@@ -9,6 +10,7 @@ sys.path.insert(0,str(ROOT/'src'))
 from smallregnet.provenance import sha256,json_once,write_once
 from smallregnet.diagnostics import agreement
 from smallregnet.metrics import normalized_ap
+from smallregnet.workflow import diagnostic_jobs
 
 
 def completed(job):
@@ -28,7 +30,10 @@ def completed(job):
 
 
 def main():
-    plan=json.loads((ROOT/'docs/wp1_v2/diagnostic_plan.json').read_text())
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--phase',choices=['core','full'],default='core')
+    args=parser.parse_args()
+    plan=diagnostic_jobs(json.loads((ROOT/'docs/wp1_v2/diagnostic_plan.json').read_text()),args.phase)
     matrices={};evidence={};missing=[]
     for job in plan:
         key='/'.join([job['cancer'],job['study'],job['job']])
@@ -41,7 +46,7 @@ def main():
     for cancer in ['BRCA','LUAD']:
         prior=matrices[f'{cancer}/main/prior'];silver=matrices[f'{cancer}/main/silver']
         halves=[]
-        for seed in range(2001,2006):
+        for seed in ([2001] if args.phase=='core' else range(2001,2006)):
             halves.append({'seed':seed,**agreement(matrices[f'{cancer}/main/silver_seed{seed}_half1'],
                                                  matrices[f'{cancer}/main/silver_seed{seed}_half2'])})
         values=[r['symmetric_ap_norm'] for r in halves if r['symmetric_ap_norm'] is not None]
@@ -51,12 +56,13 @@ def main():
             'q25_split_half_ap_norm':float(np.quantile(values,.25)) if values else None,
             'repeatability_reference_minus_prior':float(np.median(values)-prior_score['ap_norm']) if values and prior_score['ap_norm'] is not None else None,
             'interpretation':'descriptive reliability reference, not a mathematical ceiling or independent biological replicates'}
-    report={'status':'WP1_diagnostics_only_no_adaptation_results','results':results,'evidence':evidence,
+    report={'status':'WP1_diagnostics_only_no_adaptation_results','phase':args.phase,'results':results,'evidence':evidence,
             'caveats':['Silver standards are inferred associations, not biological ground truth',
                       'Shared inference algorithm can bias agreement',
                       'Overlapping half-splits are not independent patient studies',
                       'Cooperative-to-pairwise projection is a prespecified heuristic']}
-    json_once(ROOT/'docs/wp1_v2/diagnostic_results.json',report)
+    suffix='_core' if args.phase=='core' else ''
+    json_once(ROOT/f'docs/wp1_v2/diagnostic_results{suffix}.json',report)
     lines=['# Same-tissue WP1 diagnostic results','','No comparative adaptation has run. These are silver-standard reliability and prior-headroom diagnostics.','',
            '| Study | Prior AP_norm | Median split-half AP_norm | Q25 split-half AP_norm | Repeatability reference minus prior |',
            '|---|---:|---:|---:|---:|']
@@ -64,7 +70,7 @@ def main():
     for cancer,r in results.items():
         lines.append(f"| {cancer} | {fmt(r['prior_vs_silver']['ap_norm'])} | {fmt(r['median_split_half_ap_norm'])} | {fmt(r['q25_split_half_ap_norm'])} | {fmt(r['repeatability_reference_minus_prior'])} |")
     lines+=['','Raw outputs and their hashes are retained in `diagnostic_results.json`. No headroom criterion, tissue or method is changed in response to these values.']
-    write_once(ROOT/'docs/wp1_v2/diagnostic_results.md','\n'.join(lines)+'\n')
+    write_once(ROOT/f'docs/wp1_v2/diagnostic_results{suffix}.md','\n'.join(lines)+'\n')
     print(json.dumps(results,indent=2),flush=True)
 
 

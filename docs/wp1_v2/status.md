@@ -1,5 +1,10 @@
 # Active same-tissue diagnostic workflow
 
+**Stopped by the PI:** all local queue, inference workers and finalizer processes
+were terminated. Eight completed diagnostic networks and all partial attempts
+are preserved. See `outputs/wp1_v2/batch/stopped_by_user.json`. Do not restart
+locally without a new instruction; continuation is intended in the office.
+
 Version 2 supersedes candidate v1. The same-tissue manifests and single pyHLicorn
 configuration were frozen at commit `6e569fc` before diagnostic inference.
 The PI's latest instruction excludes all cross-tissue work. Root `AGENTS.md`

@@ -15,6 +15,7 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from smallregnet.provenance import sha256
+from smallregnet.workflow import diagnostic_jobs
 from run_wp1_inference import verify_snapshot
 
 
@@ -22,10 +23,11 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--workers',type=int,default=4)
     p.add_argument('--retry-failed',action='store_true')
+    p.add_argument('--phase',choices=['core','full'],default='core',help='Core: one split-half pair per tissue; full: original 26-job diagnostic plan')
     args=p.parse_args()
     if not 1<=args.workers<=4:raise ValueError('At most four 4-worker inference jobs permitted')
     verify_snapshot()
-    plan=json.loads((ROOT/'docs/wp1_v2/diagnostic_plan.json').read_text())
+    plan=diagnostic_jobs(json.loads((ROOT/'docs/wp1_v2/diagnostic_plan.json').read_text()),args.phase)
     plan.sort(key=lambda j:(0 if j['study']=='main' and j['job']=='prior' else 1 if j['job']=='silver' else 2 if j['job']=='prior' else 3,j['cancer'],j['job']))
     batch=ROOT/'outputs/wp1_v2/batch'
     batch.mkdir(parents=True,exist_ok=True)
@@ -35,7 +37,7 @@ def main():
         with lock:
             states[key]=value
             temp=batch/'status.tmp'
-            temp.write_text(json.dumps({'updated_utc':datetime.now(timezone.utc).isoformat(),'jobs':states},indent=2)+'\n')
+            temp.write_text(json.dumps({'updated_utc':datetime.now(timezone.utc).isoformat(),'phase':args.phase,'expected_jobs':len(plan),'jobs':states},indent=2)+'\n')
             temp.replace(batch/'status.json')
     def execute(job):
         key='/'.join([job['cancer'],job['study'],job['job']])
