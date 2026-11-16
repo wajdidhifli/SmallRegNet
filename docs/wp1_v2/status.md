@@ -1,0 +1,51 @@
+# Active same-tissue diagnostic workflow
+
+Version 2 supersedes candidate v1. The same-tissue manifests and single pyHLicorn
+configuration were frozen at commit `6e569fc` before diagnostic inference.
+The PI's latest instruction excludes all cross-tissue work. Root `AGENTS.md`
+and original-phenotype validation enforce this throughout the new workflow.
+
+| Study | Reference donors | Tumor A | Tumor S | Tumor E |
+|---|---:|---:|---:|---:|
+| Female breast → female BRCA | 80 | 150 | 829 | 100 |
+| Lung → LUAD | 266 | 150 | 263 | 100 |
+
+The normal breast control has 30 reference, 35 adaptation and 15 evaluation
+donors. The lung control has 216/35/15. Normal controls, scalers, feature
+selection, target sets and all inferred networks remain within their own tissue.
+The small breast control reference is an explicit limitation.
+
+The first fixed 25-target breast reference shard completed in about 24 seconds,
+with all 25 targets producing candidate models. It was a resource/execution
+check, not an adaptation result. The full 26-job diagnostic workflow has begun:
+two main priors, two tumor silver standards, twenty networks on five disjoint
+silver half-splits per tissue, and two normal-control priors. No adaptation or
+comparator study experiment runs in this phase.
+
+Live status: `outputs/wp1_v2/batch/status.json`. Each raw job has its own
+immutable attempt folder containing CLI logs, manifest/config/commit provenance,
+full cooperative models, pairwise weights, output hashes and success/failure
+metadata. The batch uses at most four jobs with four inference workers each.
+Joblib worker-restart warnings are retained; successful output is not described
+as warning-free. No scientific parameter changes in response to progress or
+structural diagnostics.
+
+The finite workflow's finalizer writes
+`docs/wp1_v2/diagnostic_results.json` and `.md` only once all 26 jobs complete
+and their hashes and matrix orders validate. If any job fails, it records the
+failure instead of presenting a complete study. Prior AP_norm, split-half
+repeatability and support/weight agreement are diagnostic silver-standard
+measurements, not ground-truth or comparative adaptation success.
+
+Twenty tests pass, including rejection of cross-tissue inputs, female-only BRCA
+manifests, patient disjointness, immutable hashes and degenerate metric behavior.
+Four inherited NetREX matrix-deprecation warnings remain in the test log.
+
+The normal-control breast computation is slower than the larger-pool jobs
+because its small cohort leaves a larger candidate search; elapsed time will
+be recorded rather than changing the inference settings. The workflow may
+therefore continue beyond an interactive chat turn.
+
+After diagnostic completion, review reliability/headroom, finalize fair comparator
+tuning and uncertainty feasibility, and apply the launch protocol's pre-comparison
+gate. No publication claim is supported merely by completing inference.

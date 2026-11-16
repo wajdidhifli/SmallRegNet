@@ -1,0 +1,17 @@
+....................                                                     [100%]
+=============================== warnings summary ===============================
+tests/test_netrex_adapter.py::test_upstream_io_adapter_on_fabricated_inputs
+tests/test_netrex_adapter.py::test_upstream_io_adapter_on_fabricated_inputs
+  /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/matrixlib/defmatrix.py:70: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    return matrix(data, dtype=dtype, copy=False)
+
+tests/test_netrex_adapter.py::test_upstream_io_adapter_on_fabricated_inputs
+  /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/external/netrex/NetREX.py:36: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    self.S = np.matrix(self.ExistEdge)
+
+tests/test_netrex_adapter.py::test_upstream_io_adapter_on_fabricated_inputs
+  /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/external/netrex/NetREX.py:38: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    self.A = np.matrix(np.zeros((self.NumTF, self.NumExp)))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 4 warnings in 1.71s

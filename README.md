@@ -3,13 +3,16 @@
 Fresh workspace for the v4.1 same-tissue normal-to-tumor study. The supplied
 `legacy/` files and external `GRaPE_script/` repository are preserved.
 
-Current stage: **WP1 authorized and underway for the new study**. Data are
-downloaded and extracted; patient-disjoint candidate manifests, tested metrics
-and source-only inference inputs are prepared. No study networks or comparative
-adaptation experiments have been generated. Version control is initialized.
+Current stage: **WP1 same-tissue diagnostic inference is running**. Version 2
+uses female normal breast → female BRCA and normal lung → LUAD, with separate
+tissue-matched normal controls. Manifests and the max-coreg2 pyHLicorn settings
+were committed before inference. Comparative adaptation has not started.
 
-Start with [new-study status](docs/wp1/status.md) and the
-[concrete benchmark candidate](docs/wp1/benchmark_protocol_candidate.md).
+Start with the [active protocol amendment](docs/wp1_v2/amendment.md) and
+[frozen cohort summary](docs/wp1_v2/cohort_summary.json).
+Runtime progress is recorded in `outputs/wp1_v2/batch/status.json`.
+The [earlier benchmark candidate](docs/wp1/benchmark_protocol_candidate.md)
+remains a review document; version 2 supersedes its cohort/inference choices.
 Legacy [audit evidence](docs/reproducibility_report.md) is historical context;
 old results do not define the new study.
 
