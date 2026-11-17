@@ -1,0 +1,30 @@
+{
+  "records": {
+    "BRCA/main/prior": {
+      "manifest": "manifests/adaptation_v1/BRCA/main/nodes.json",
+      "regulators": 1058,
+      "sha256": "359c0200f38f4866d40774f6c7708e9a5411223e7aee1f74407bb4a1fcdfd39b",
+      "targets": 1983
+    },
+    "BRCA/normal_control/prior": {
+      "manifest": "manifests/adaptation_v1/BRCA/normal_control/nodes.json",
+      "regulators": 1126,
+      "sha256": "b7627b702d518e26dcd94e70d794e898e73a62f5e8d85aa104c7e169edb820ec",
+      "targets": 1962
+    },
+    "LUAD/main/prior": {
+      "manifest": "manifests/adaptation_v1/LUAD/main/nodes.json",
+      "regulators": 642,
+      "sha256": "97c128a8b8f4b5f7a24581acc492212d325d4c91e6673fa30037eaed4843df5f",
+      "targets": 1912
+    },
+    "LUAD/normal_control/prior": {
+      "manifest": "manifests/adaptation_v1/LUAD/normal_control/nodes.json",
+      "regulators": 673,
+      "sha256": "c45bb124be00b70634d1a90411e0e073bb3ee04c7968fb3486a929c3e6ba384d",
+      "targets": 1939
+    }
+  },
+  "scope": "PI-agreed reference-supported nodes; not authorization for comparison runs",
+  "support_rule": "abs(prior coefficient)>1e-6, matching existing metric support convention"
+}

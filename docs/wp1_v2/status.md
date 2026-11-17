@@ -1,3 +1,23 @@
+# Current same-tissue diagnostic status — 2026-11-17
+
+All **10/10 core diagnostic jobs are complete**, including the BRCA normal
+control and both LUAD seed2001 halves. `scripts/summarize_wp1.py --phase core`
+revalidated raw hashes and matrix order. See `diagnostic_results_core.md` and
+`next_stage_review.md`. No adaptation/comparator experiment has run. No new
+inference is launched by this update. The 26-job plan below is historical.
+
+Reference-node projection is now recorded in `manifests/adaptation_v1`.
+The separately named `diagnostic_results_reference_nodes_v1.json` contains
+recomputed descriptive scores on this restricted universe. The minimal L2
+anchored solver and edge-addition control have synthetic tests; the project
+suite passes 34 tests with four inherited NetREX matrix warnings. See
+`adaptation_v1_spec.md` for implemented scope and remaining model/tuning review.
+No comparative adaptation or full VAE fitting has run.
+
+---
+
+## Historical workflow record (superseded status)
+
 # Active same-tissue diagnostic workflow
 
 **Stopped by the PI:** all local queue, inference workers and finalizer processes

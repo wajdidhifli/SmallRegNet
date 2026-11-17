@@ -1,0 +1,108 @@
+{
+  "node_index_sha256": "06b0b53040e373ec22d4d1ec5968fb91c43c0ca484578b9d3df926b4bc919d2b",
+  "results": {
+    "BRCA": {
+      "inputs": {
+        "prior": {
+          "path": "outputs/wp1_v2/BRCA/main/prior/shards_2000/shard_0000/attempt_02/weights.csv",
+          "sha256": "41838956a43e437fef23de9170bd7aaade3c05173e64a3329e69984168b4910b"
+        },
+        "silver": {
+          "path": "outputs/wp1_v2/BRCA/main/silver/shards_2000/shard_0000/attempt_01/weights.csv",
+          "sha256": "60ec9f5e0c6f3d0e8b1c4931eb35b38a35ae4c40432740e5744458aa34edef01"
+        },
+        "silver_seed2001_half1": {
+          "path": "outputs/wp1_v2/BRCA/main/silver_seed2001_half1/shards_2000/shard_0000/attempt_01/weights.csv",
+          "sha256": "8b0337f70f8722b66237a6989ef430af6eb3112873ae17da1941839e1db42ee8"
+        },
+        "silver_seed2001_half2": {
+          "path": "outputs/wp1_v2/BRCA/main/silver_seed2001_half2/shards_2000/shard_0000/attempt_01/weights.csv",
+          "sha256": "023177ca7aa7979b3a06245d97eac08dcc2ca3e4b2f994a8a8e7346aa57e0311"
+        }
+      },
+      "prior_vs_silver": {
+        "ap": 0.017005143042437623,
+        "ap_norm": 0.01557543778734306,
+        "prevalence": 0.0014523258662716265,
+        "status": "ok"
+      },
+      "regulators": 1058,
+      "split_half": {
+        "ap_one_predicts_two": {
+          "ap": 0.18172837450281742,
+          "ap_norm": 0.18044475173108585,
+          "prevalence": 0.0015662431232584722,
+          "status": "ok"
+        },
+        "ap_two_predicts_one": {
+          "ap": 0.1673797353032365,
+          "ap_norm": 0.16604613351504202,
+          "prevalence": 0.0015991313689994442,
+          "status": "ok"
+        },
+        "density_one": 0.0015991313689994442,
+        "density_two": 0.0015662431232584722,
+        "edges_one": 3355,
+        "edges_two": 3286,
+        "intersection": 1112,
+        "signed_weight_r_full": 0.4854489653278899,
+        "signed_weight_r_union": 0.3649298733064214,
+        "support_jaccard": 0.20112136010128415,
+        "symmetric_ap_norm": 0.17324544262306393
+      },
+      "targets": 1983
+    },
+    "LUAD": {
+      "inputs": {
+        "prior": {
+          "path": "outputs/wp1_v2/LUAD/main/prior/shards_2000/shard_0000/attempt_01/weights.csv",
+          "sha256": "24f90de2a9f31932745936e44b3757a66d27f1e8e44c8cb1494f91b13f3d02bc"
+        },
+        "silver": {
+          "path": "outputs/wp1_v2/LUAD/main/silver/shards_2000/shard_0000/attempt_01/weights.csv",
+          "sha256": "73c973584ea4c9ea842d15f751db41dbd82c49dd7f0fddc6ec7c3d7f7b5e445d"
+        },
+        "silver_seed2001_half1": {
+          "path": "outputs/wp1_v2/LUAD/main/silver_seed2001_half1/shards_2000/shard_0000/attempt_01/weights.csv",
+          "sha256": "0d0131b39873fcfd78d9ca240909b47f0caddbf8d007d89d1ad9361e643b7b66"
+        },
+        "silver_seed2001_half2": {
+          "path": "outputs/wp1_v2/LUAD/main/silver_seed2001_half2/shards_2000/shard_0000/attempt_01/weights.csv",
+          "sha256": "3f1db267fa376fe3ecbe85974b1c25f504afeba01850fe4f1e2f178c250a1712"
+        }
+      },
+      "prior_vs_silver": {
+        "ap": 0.03022810911849512,
+        "ap_norm": 0.027791854527493026,
+        "prevalence": 0.0025058981477860767,
+        "status": "ok"
+      },
+      "regulators": 642,
+      "split_half": {
+        "ap_one_predicts_two": {
+          "ap": 0.07554905410452357,
+          "ap_norm": 0.07298135298105317,
+          "prevalence": 0.0027698484078259623,
+          "status": "ok"
+        },
+        "ap_two_predicts_one": {
+          "ap": 0.06548231062536489,
+          "ap_norm": 0.0630466214292243,
+          "prevalence": 0.0025995841968743075,
+          "status": "ok"
+        },
+        "density_one": 0.0025995841968743075,
+        "density_two": 0.0027698484078259623,
+        "edges_one": 3191,
+        "edges_two": 3400,
+        "intersection": 676,
+        "signed_weight_r_full": 0.29342883398944897,
+        "signed_weight_r_union": 0.18132717172776713,
+        "support_jaccard": 0.11428571428571428,
+        "symmetric_ap_norm": 0.06801398720513874
+      },
+      "targets": 1912
+    }
+  },
+  "status": "descriptive_diagnostics_no_adaptation"
+}

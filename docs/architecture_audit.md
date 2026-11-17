@@ -50,6 +50,16 @@ be carried forward as established results.
 These lineages have different objectives and checkpoint formats. The 100-target,
 20-regulator `legacy/adapted_grn_model.pt` is not the notebook's VAE checkpoint.
 
+## Clarification from source reinspection (2026-11-17)
+
+SmallRegNet does support optional new edges in adaptation. The reference
+VAE decoder's structural mask is separate from the adaptation support option.
+`smallRegNet.py:662` exposes `gradient_mask_support=False`; `finetune.py:599–603`
+retains prior support when True and opens regulator positions for flagged genes
+when False. The `no_add` behavior described below is specific to selected
+notebook benchmark wrappers, not the package's overall capability. The current
+benchmark file is located at `GRaPE_script/notebooks/grn_compare.py`.
+
 ## Correctness and interpretation risks
 
 **Observation noise (critical).** VAE lines 193/426 declare scalar
