@@ -1,0 +1,86 @@
+[
+  {
+    "cancer": "BRCA",
+    "study": "main",
+    "resource_proposal_only": true,
+    "max_coreg": 3,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.2,
+        "eligible_tfs": 1257,
+        "active_cell_pct": 31.23,
+        "singletons": 1257,
+        "pairs": 26627,
+        "triples": 59201,
+        "total_candidates": 87085,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.58
+      }
+    ]
+  },
+  {
+    "cancer": "BRCA",
+    "study": "normal_control",
+    "resource_proposal_only": true,
+    "max_coreg": 3,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.2,
+        "eligible_tfs": 1257,
+        "active_cell_pct": 31.02,
+        "singletons": 1257,
+        "pairs": 5673,
+        "triples": 271071,
+        "total_candidates": 278001,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.604
+      }
+    ]
+  },
+  {
+    "cancer": "LUAD",
+    "study": "main",
+    "resource_proposal_only": true,
+    "max_coreg": 3,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.2,
+        "eligible_tfs": 1203,
+        "active_cell_pct": 28.43,
+        "singletons": 1203,
+        "pairs": 576,
+        "triples": 16,
+        "total_candidates": 1795,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.201
+      }
+    ]
+  },
+  {
+    "cancer": "LUAD",
+    "study": "normal_control",
+    "resource_proposal_only": true,
+    "max_coreg": 3,
+    "profile": [
+      {
+        "sigma": "supplied",
+        "min_coreg_support": 0.2,
+        "eligible_tfs": 1199,
+        "active_cell_pct": 28.13,
+        "singletons": 1199,
+        "pairs": 753,
+        "triples": 72,
+        "total_candidates": 2024,
+        "within_group_multitf": true,
+        "status": "complete",
+        "enumeration_seconds": 0.187
+      }
+    ]
+  }
+]

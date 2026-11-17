@@ -1,0 +1,26 @@
+{
+  "scope": "source_only_runtime_trial_no_silver_or_adaptation_selection",
+  "user_request": "Check current runs, then try min-coreg-support=0.2, max-coreg=3, n-jobs=8",
+  "baseline_config": "configs/wp1_v2.json",
+  "target_count": 25,
+  "jobs": [
+    [
+      "BRCA",
+      "main"
+    ],
+    [
+      "LUAD",
+      "main"
+    ],
+    [
+      "BRCA",
+      "normal_control"
+    ]
+  ],
+  "pyhlicorn": {
+    "min_coreg_support": 0.2,
+    "max_coreg": 3,
+    "n_jobs": 8
+  },
+  "unchanged": "All other inference parameters, input pools, feature/scaler definitions and source version match frozen v2"
+}
