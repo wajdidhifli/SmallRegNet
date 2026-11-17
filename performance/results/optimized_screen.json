@@ -1,0 +1,16 @@
+{
+  "case": "screen",
+  "package": "/Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized",
+  "seconds": [
+    0.004400874953716993,
+    0.004045750014483929,
+    0.003120542038232088
+  ],
+  "median_seconds": 0.004045750014483929,
+  "result_hashes": [
+    "6e75de2c465ebc5c945f162c6f7e7427596b0df90ba45aa97a0326ecdbdf654d",
+    "6e75de2c465ebc5c945f162c6f7e7427596b0df90ba45aa97a0326ecdbdf654d",
+    "6e75de2c465ebc5c945f162c6f7e7427596b0df90ba45aa97a0326ecdbdf654d"
+  ],
+  "result_rows": 103
+}

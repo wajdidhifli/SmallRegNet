@@ -1,0 +1,303 @@
+--- a/pyhlicorn/core/oneGeneHlicorn.py
++++ b/pyhlicorn/core/oneGeneHlicorn.py
+@@ -4,6 +4,48 @@
+ from ..during_inference import __eand, Linear_Regression
+ from ..during_inference.__comblicorn import select_disjoint
+ from .._serialization import normalize_frame
++
++_SCREEN_BLOCK_ROWS = 4096
++_SCREEN_BYTES = 8 * 1024 * 1024
++
++
++def _candidate_blocks(items, candidates):
++    """Keep original enumeration order; avoid per-row work for RAM stores."""
++    if hasattr(items, 'blocks'):
++        for size in sorted(items.blocks):
++            block = items.blocks[size]
++            for start in range(0, len(block), _SCREEN_BLOCK_ROWS):
++                yield block[start:start+_SCREEN_BLOCK_ROWS]
++        return
++    # Streaming/legacy stores need no materialization of the full candidate set.
++    pending, size = [], None
++    for indices in candidates:
++        if pending and (len(indices) != size or len(pending) == _SCREEN_BLOCK_ROWS):
++            yield np.asarray(pending)
++            pending = []
++        size = len(indices)
++        pending.append(indices)
++    if pending:
++        yield np.asarray(pending)
++
++
++def _screen(rows, singletons, block, ncarr):
++    possible = np.all(singletons[block], axis=1)
++    eligible = block[possible]
++    if not len(eligible):
++        return eligible, int(possible.sum()), np.empty(0, dtype=np.int64)
++    conjunctions = np.bitwise_and.reduce(rows[:, eligible], axis=2)
++    counts = np.count_nonzero(conjunctions, axis=0)
++    return eligible, int(possible.sum()), counts
++
++
++def _expressions(groups, reg_disc_exp):
++    values = reg_disc_exp[groups]
++    if groups.shape[1] == 1:
++        return values[:, 0, :].astype(np.int8, copy=False)
++    totals = values.sum(axis=1)
++    return ((totals == groups.shape[1]).astype(np.int8)
++            - (totals == -groups.shape[1]).astype(np.int8))
+ 
+ 
+ def get_regs(reg_arr, indices, ncarr, search_thresh):
+@@ -57,22 +99,32 @@
+             return [name_map[int(i)] for i in indices]
+     act_groups, rep_groups, act_exp, rep_exp = [], [], [], []
+     total = act_checked = rep_checked = multi = multi_checks = 0
+-    for indices in candidates:
+-        total += 1
+-        is_multi = len(indices) > 1
+-        multi += is_multi
+-        if np.all(act_singletons[indices]):
+-            act_checked += 1
+-            multi_checks += is_multi
+-            if get_regs(act_rows, indices, ncarr, search_thresh) is not None:
+-                act_groups.append(np.array(indices, copy=True))
+-                act_exp.append(np.asarray(__eand(indices, reg_disc_exp), dtype=np.int8).ravel())
+-        if np.all(rep_singletons[indices]):
+-            rep_checked += 1
+-            multi_checks += is_multi
+-            if get_regs(rep_rows, indices, ncarr, search_thresh) is not None:
+-                rep_groups.append(np.array(indices, copy=True))
+-                rep_exp.append(np.asarray(__eand(indices, reg_disc_exp), dtype=np.int8).ravel())
++    for incoming in _candidate_blocks(items, candidates):
++        width = incoming.shape[1]
++        # Bound expression and conjunction temporaries for large sample counts.
++        bytes_per_row = max(1, width * max(shift, ncarr) *
++                            max(reg_disc_exp.dtype.itemsize, act_rows.dtype.itemsize))
++        step = max(1, min(_SCREEN_BLOCK_ROWS, _SCREEN_BYTES // bytes_per_row))
++        for start in range(0, len(incoming), step):
++            block = incoming[start:start+step]
++            count = len(block)
++            is_multi = width > 1
++            total += count
++            multi += count if is_multi else 0
++            for rows, singletons, groups, expressions, activation in (
++                    (act_rows, act_singletons, act_groups, act_exp, True),
++                    (rep_rows, rep_singletons, rep_groups, rep_exp, False)):
++                eligible, checked, counts = _screen(rows, singletons, block, ncarr)
++                if activation:
++                    act_checked += checked
++                else:
++                    rep_checked += checked
++                multi_checks += checked if is_multi else 0
++                # Same floating-point division/comparison as get_regs, no rounding.
++                accepted = eligible[counts / ncarr >= search_thresh]
++                if len(accepted):
++                    groups.extend(accepted)
++                    expressions.append(_expressions(accepted, reg_disc_exp))
+     pairs = (len(act_groups) + 1) * (len(rep_groups) + 1)
+     if max_candidate_pairs is not None and pairs > max_candidate_pairs:
+         raise MemoryError(f'Target {gene}: {pairs:,} candidate pairs exceeds '
+--- a/pyhlicorn/core/hlicorn.py
++++ b/pyhlicorn/core/hlicorn.py
+@@ -16,6 +16,15 @@
+ from .._serialization import normalize_frame
+ 
+ 
++class _ProgressParallel(Parallel):
++    """Update tqdm from completed batches, retaining joblib's ordered results."""
++    def __init__(self, *args, progress, **kwargs):
++        self._progress = progress
++        super().__init__(*args, **kwargs)
++
++    def print_progress(self):
++        self._progress.update(self.n_completed_tasks - self._progress.n)
++        super().print_progress()
+ 
+ 
+ 
+@@ -312,14 +321,14 @@
+                                 max_candidate_pairs=max_candidate_pairs,
+                             )
+                             
+-                        results = Parallel(*joblib, max_nbytes='1M' if memory_budget is not None else None,
+-                                           pre_dispatch=memory_plan['effective_workers'] if memory_plan else '2*n_jobs',
+-                                           batch_size=1 if memory_plan else 'auto')(
+-                            delayed(oneGenewrapper)(
+-                                gene,
+-                                gene_disc_arr,  
+-                                Y,
+-                            ) for gene, gene_disc_arr, Y in tqdm(gene_exp_tups, total=len(gene_list), desc="Processing Genes ", unit=' gene', unit_scale=True, leave=True,ncols=150))
++                        with tqdm(total=len(gene_list), desc="Processing Genes ",
++                                  unit=' gene', unit_scale=True, leave=True, ncols=150) as progress:
++                            results = _ProgressParallel(*joblib, progress=progress,
++                                max_nbytes='1M' if memory_budget is not None else None,
++                                pre_dispatch=memory_plan['effective_workers'] if memory_plan else '2*n_jobs',
++                                batch_size=1 if memory_plan else 'auto')(
++                                    delayed(oneGenewrapper)(gene, gene_disc_arr, Y)
++                                    for gene, gene_disc_arr, Y in gene_exp_tups)
+                         
+                         results = pd.concat(results,ignore_index=True)
+                         results = results.replace(np.nan,pd.NA)
+--- a/pyhlicorn/during_inference/__comblicorn.py
++++ b/pyhlicorn/during_inference/__comblicorn.py
+@@ -28,6 +28,8 @@
+ 
+ def _membership(groups):
+     """Sort for intersection tests only; feature ordering is left unchanged."""
++    if isinstance(groups, _PreparedGroups):
++        return groups.membership()
+     offsets = np.empty(len(groups) + 1, dtype=np.int64)
+     offsets[0] = 0
+     for i, group in enumerate(groups):
+@@ -36,6 +38,44 @@
+     for i, group in enumerate(groups):
+         flat[offsets[i]:offsets[i+1]] = np.sort(group)
+     return flat, offsets
++
++
++class _PreparedGroups:
++    """Read-only sequence views sharing one sorted membership encoding per call.
++
++    Pair scoring visits the same groups repeatedly across blocks and passes.
++    Cache only linear-size membership arrays, never Cartesian pair scores.
++    """
++    def __init__(self, groups, *, root=None, start=0, stop=None):
++        if root is None:
++            flat, offsets = _membership(groups)
++            self.root = (groups, flat, offsets)
++        else:
++            self.root = root
++        self.start = start
++        self.stop = len(groups) if stop is None else stop
++
++    def __len__(self):
++        return self.stop - self.start
++
++    def __getitem__(self, key):
++        if isinstance(key, slice):
++            start, stop, step = key.indices(len(self))
++            if step != 1:
++                return [self[i] for i in range(start, stop, step)]
++            return _PreparedGroups(self.root[0], root=self.root,
++                                   start=self.start+start, stop=self.start+max(start, stop))
++        if key < 0:
++            key += len(self)
++        if not 0 <= key < len(self):
++            raise IndexError(key)
++        return self.root[0][self.start+key]
++
++    def membership(self):
++        offsets = self.root[2][self.start:self.stop+1]
++        first, last = int(offsets[0]), int(offsets[-1])
++        # Whole-prefix slices already have zero-based offsets; reuse without copy.
++        return self.root[1][first:last], offsets if first == 0 else offsets-first
+ 
+ 
+ def score_disjoint(co_act_exp, act_groups, co_rep_exp, rep_groups, gene_disc_exp):
+@@ -74,6 +114,8 @@
+     act = np.ascontiguousarray(co_act_exp, dtype=np.int32).reshape(len(act_groups), samples)
+     rep = np.ascontiguousarray(co_rep_exp, dtype=np.int32).reshape(len(rep_groups), samples)
+     nact, nrep = len(act_groups), len(rep_groups)
++    act_groups = _PreparedGroups(act_groups)
++    rep_groups = _PreparedGroups(rep_groups)
+ 
+     def blocks():
+         # When splitting repressor columns, visit one activator at a time to
+--- /dev/null
++++ b/tests/test_performance_equivalence.py
+@@ -0,0 +1,94 @@
++"""Exact execution equivalence. Set PYHLICORN_REFERENCE_ROOT to the pinned checkout."""
++import importlib.util
++import itertools
++import os
++from pathlib import Path
++import threading
++
++import numpy as np
++import pandas as pd
++import pytest
++from joblib import delayed
++
++
++def reference(relative, name):
++    root = os.environ.get('PYHLICORN_REFERENCE_ROOT')
++    if not root:
++        pytest.skip('Set PYHLICORN_REFERENCE_ROOT for differential tests')
++    spec = importlib.util.spec_from_file_location(name, Path(root) / relative)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++@pytest.mark.parametrize('seed', range(8))
++@pytest.mark.parametrize('threshold', [0., 1/3, .5, 1.])
++def test_screening_matches_reference(seed, threshold):
++    from pyhlicorn.core.oneGeneHlicorn import oneGeneHlicorn
++    from pyhlicorn.pre_inference.candidate_store import MemoryCandidateSets
++    old = reference('pyhlicorn/core/oneGeneHlicorn.py', 'pyhlicorn.core._reference_screen')
++    rng = np.random.default_rng(seed)
++    reg = rng.integers(-1, 2, (9, 18), dtype=np.int8)
++    blocks = {k: np.array(list(itertools.combinations(range(9), k)), dtype=np.uint16)
++              for k in [1, 2, 3]}
++    items = MemoryCandidateSets([f'r{i}' for i in range(9)], blocks)
++    bit = np.concatenate([reg == 1, reg == -1], axis=1).T
++    for model in [None, 'lm']:
++        args = ('g', reg[0], reg, items, bit, threshold, reg.T.astype(float),
++                rng.normal(size=18), 10, model, False)
++        actual, expected = oneGeneHlicorn(*args), old.oneGeneHlicorn(*args)
++        pd.testing.assert_frame_equal(actual, expected, check_exact=True)
++        # Also exercise disk/legacy-style streaming without the RAM block shortcut.
++        legacy = [(row, [f'r{i}' for i in row]) for k in blocks for row in blocks[k]]
++        streamed = list(args); streamed[3] = iter(legacy)
++        pd.testing.assert_frame_equal(oneGeneHlicorn(*streamed), expected, check_exact=True)
++
++
++@pytest.mark.parametrize('seed', range(8))
++def test_pairs_match_reference(seed):
++    from pyhlicorn.during_inference.__comblicorn import select_disjoint
++    old = reference('pyhlicorn/during_inference/__comblicorn.py',
++                    'pyhlicorn.during_inference._reference_pairs')
++    rng = np.random.default_rng(seed)
++    groups = [np.array([i]) for i in range(12)] + [np.array([], dtype=int)]
++    expr = rng.integers(-1, 2, (13, 18), dtype=np.int8)
++    expr[-1] = 0
++    rep = expr.copy(); rep[rep == 1] = 2
++    gene = rng.integers(-1, 2, 18, dtype=np.int8)
++    for limit in [1, 10, 1000]:
++        for block in [1, 17, 10000]:
++            args = (expr.ravel(), groups, rep.ravel(), groups, gene, limit)
++            actual = select_disjoint(*args, block_pairs=block)
++            expected = old.select_disjoint(*args, block_pairs=block)
++            for a, b in zip(actual, expected):
++                np.testing.assert_array_equal(a, b)
++
++
++def test_progress_counts_completed_tasks_and_preserves_order():
++    from pyhlicorn.core.hlicorn import _ProgressParallel
++    released, started, advanced = threading.Event(), threading.Event(), threading.Event()
++    class Progress:
++        n = 0
++        def update(self, delta):
++            self.n += delta
++            if self.n:
++                advanced.set()
++    progress = Progress()
++    def slow():
++        started.set()
++        assert released.wait(10)
++        return 0
++    def run():
++        return _ProgressParallel(n_jobs=2, backend='threading', progress=progress)(
++            [delayed(slow)(), delayed(lambda: 1)()])
++    from concurrent.futures import ThreadPoolExecutor
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        result = pool.submit(run)
++        try:
++            assert started.wait(5)
++            assert advanced.wait(5)
++            assert progress.n == 1
++        finally:
++            released.set()
++        assert result.result(timeout=5) == [0, 1]
++    assert progress.n == 2

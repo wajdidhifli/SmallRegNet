@@ -1,0 +1,26 @@
+         201818 function calls (201814 primitive calls) in 0.088 seconds
+
+   Ordered by: cumulative time
+   List reduced from 137 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.088    0.088 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/performance/benchmark_pyhlicorn.py:37(<lambda>)
+        1    0.026    0.026    0.088    0.088 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/core/oneGeneHlicorn.py:22(oneGeneHlicorn)
+    25760    0.006    0.000    0.034    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:2513(all)
+    25761    0.010    0.000    0.029    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:89(_wrapreduction_any_all)
+    33291    0.023    0.000    0.023    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+     7176    0.010    0.000    0.018    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/core/oneGeneHlicorn.py:9(get_regs)
+      519    0.002    0.000    0.003    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__eand.py:3(__eand)
+        1    0.000    0.000    0.002    0.002 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:59(select_disjoint)
+        2    0.000    0.000    0.002    0.001 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:78(blocks)
+    25761    0.002    0.000    0.002    0.000 {method 'items' of 'dict' objects}
+        1    0.000    0.000    0.002    0.002 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:41(score_disjoint)
+     7176    0.001    0.000    0.002    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/numeric.py:460(count_nonzero)
+    25760    0.001    0.000    0.001    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:2508(_all_dispatcher)
+    12881    0.001    0.000    0.001    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/pre_inference/candidate_store.py:151(iter_indices)
+        1    0.001    0.001    0.001    0.001 {built-in method pyhlicorn.cpylibs.comblicorn.combLicornDisjoint}
+14681/14677    0.001    0.000    0.001    0.000 {built-in method builtins.len}
+        2    0.000    0.000    0.001    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:29(_membership)
+      354    0.000    0.000    0.001    0.000 {method 'sum' of 'numpy.ndarray' objects}
+
+

@@ -1,0 +1,16 @@
+{
+  "case": "pairs",
+  "package": "/Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline",
+  "seconds": [
+    0.014835750218480825,
+    0.016001290641725063,
+    0.015001417137682438
+  ],
+  "median_seconds": 0.015001417137682438,
+  "result_hashes": [
+    "0973ed3aeec53fd92cdd89788d2a28f9596ce50aaa50b161a5ca70c9e500ec49",
+    "0973ed3aeec53fd92cdd89788d2a28f9596ce50aaa50b161a5ca70c9e500ec49",
+    "0973ed3aeec53fd92cdd89788d2a28f9596ce50aaa50b161a5ca70c9e500ec49"
+  ],
+  "result_rows": 2
+}

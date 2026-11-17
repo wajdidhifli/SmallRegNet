@@ -1,0 +1,26 @@
+         101513 function calls in 0.027 seconds
+
+   Ordered by: cumulative time
+   List reduced from 46 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.027    0.027 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/performance/benchmark_pyhlicorn.py:27(<lambda>)
+        1    0.001    0.001    0.027    0.027 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:59(select_disjoint)
+      196    0.001    0.000    0.026    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:78(blocks)
+      194    0.001    0.000    0.025    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:41(score_disjoint)
+      388    0.010    0.000    0.024    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/baseline/pyhlicorn/during_inference/__comblicorn.py:29(_membership)
+    15908    0.005    0.000    0.012    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:915(sort)
+    15909    0.003    0.000    0.003    0.000 {built-in method numpy.asanyarray}
+    15908    0.003    0.000    0.003    0.000 {method 'copy' of 'numpy.ndarray' objects}
+    15908    0.001    0.000    0.001    0.000 {method 'sort' of 'numpy.ndarray' objects}
+    16982    0.001    0.000    0.001    0.000 {built-in method builtins.len}
+    15908    0.001    0.000    0.001    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:911(_sort_dispatcher)
+      194    0.000    0.000    0.000    0.000 {built-in method pyhlicorn.cpylibs.comblicorn.combLicornDisjoint}
+     1358    0.000    0.000    0.000    0.000 {built-in method numpy.empty}
+       97    0.000    0.000    0.000    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:2400(any)
+       97    0.000    0.000    0.000    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:89(_wrapreduction_any_all)
+       98    0.000    0.000    0.000    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      194    0.000    0.000    0.000    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/getlimits.py:688(__init__)
+      585    0.000    0.000    0.000    0.000 {built-in method numpy.ascontiguousarray}
+
+

@@ -1,0 +1,17 @@
+{
+  "base_commit": "a9b1f5ca4e0164a6a4f73306bb7cf36bed736cda",
+  "archive_sha256": "5a522316d7eaa2cf75ee77ba594667cb47bf6fb5104ceb2f73a34bdd90402dba",
+  "native_binary": "/Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/pyhlicorn/cpylibs/comblicorn.cpython-312-darwin.so",
+  "native_sha256": "196d47785f6fa71f0e9fd3b417c0c01636af6febf3dfb7c53b05c75aeaa2fed7",
+  "installed_package_modified": false,
+  "installed_python_files_checked": 28,
+  "installed_python_hashes_match_frozen_provenance": true,
+  "installed_native_hash_still_matches": true,
+  "real_source_input_sha256": {
+    "data/processed/wp1_v2/BRCA/normal_control/prior/expression.csv": "fefe3c95694619a2c6ba3b3ebba18aaedca5f15c0c617027cdc56c30918b57f0",
+    "data/processed/wp1_v2/BRCA/normal_control/prior/discrete.csv": "6556cffad792a07c15dbae2bb50d357018bd2e871f003ca473e78deb85b24b94",
+    "data/processed/wp1_v2/BRCA/normal_control/prior/tfs.txt": "fcd4c8586b674b2fa8a9443d4fcde172f6d52d7b45156c1a07899202b5775716",
+    "data/processed/wp1_v2/BRCA/normal_control/prior/targets.txt": "ddf1345c5876b78d91c569832c5de210d4abf3f69bd1af49e819da6999abf1b7"
+  },
+  "patch_sha256": "c3208044b20e9fd85997c723c2b8e2c76e5ac7b837692a01d82118e2fa27396e"
+}

@@ -1,0 +1,26 @@
+         10916239 function calls (10895151 primitive calls) in 1.997 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1015 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.786    1.786 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/pre_inference/patterns.py:104(get_coregs)
+        1    0.000    0.000    1.786    1.786 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/pre_inference/patterns.py:48(_mine)
+        1    0.080    0.080    1.786    1.786 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/pre_inference/vertical_mining.py:186(mine_vertical)
+   422594    0.624    0.000    0.984    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/pre_inference/vertical_mining.py:136(bounded_closed_sets)
+   423850    0.102    0.000    0.720    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/pre_inference/vertical_mining.py:202(emit)
+   423850    0.325    0.000    0.602    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/pre_inference/candidate_store.py:182(append)
+      2/1    0.000    0.000    0.190    0.190 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/performance/benchmark_pyhlicorn.py:46(run)
+      2/1    0.001    0.000    0.190    0.190 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/core/inference.py:232(fit)
+      2/1    0.003    0.002    0.148    0.148 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/core/hlicorn.py:31(hlicorn)
+2569941/2566715    0.134    0.000    0.135    0.000 {built-in method builtins.len}
+        1    0.003    0.003    0.134    0.134 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/core/oneGeneHlicorn.py:64(oneGeneHlicorn)
+  1641419    0.119    0.000    0.119    0.000 {method 'get' of 'dict' objects}
+   426183    0.107    0.000    0.107    0.000 {built-in method numpy.asarray}
+  1215760    0.083    0.000    0.083    0.000 {method 'bit_count' of 'int' objects}
+        1    0.005    0.005    0.058    0.058 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/during_inference/__comblicorn.py:99(select_disjoint)
+  1639608    0.058    0.000    0.058    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/pre_inference/vertical_mining.py:190(check)
+   426315    0.045    0.000    0.045    0.000 {built-in method builtins.max}
+       12    0.006    0.000    0.045    0.004 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/during_inference/__comblicorn.py:120(blocks)
+
+

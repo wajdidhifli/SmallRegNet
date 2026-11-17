@@ -1,0 +1,16 @@
+{
+  "case": "source_one_gene",
+  "package": "/Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized",
+  "seconds": [
+    0.5718350000679493,
+    0.5690137092024088,
+    0.5768368751741946
+  ],
+  "median_seconds": 0.5718350000679493,
+  "result_hashes": [
+    "d31b0caf0fdf4e503c618391848003773b40f452c2c12f9510318f5c8e52b940",
+    "d31b0caf0fdf4e503c618391848003773b40f452c2c12f9510318f5c8e52b940",
+    "d31b0caf0fdf4e503c618391848003773b40f452c2c12f9510318f5c8e52b940"
+  ],
+  "result_rows": 734
+}

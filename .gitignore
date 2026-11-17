@@ -11,3 +11,6 @@ outputs/
 external/
 docs/audit/
 docs/wp1/*download.log
+
+development/
+performance/results/*.prof

@@ -1,0 +1,26 @@
+         4312 function calls (4308 primitive calls) in 0.005 seconds
+
+   Ordered by: cumulative time
+   List reduced from 143 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.005    0.005 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/performance/benchmark_pyhlicorn.py:37(<lambda>)
+        1    0.000    0.000    0.005    0.005 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/core/oneGeneHlicorn.py:64(oneGeneHlicorn)
+        1    0.000    0.000    0.002    0.002 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/during_inference/__comblicorn.py:99(select_disjoint)
+       10    0.000    0.000    0.001    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/core/oneGeneHlicorn.py:32(_screen)
+        2    0.000    0.000    0.001    0.001 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/during_inference/__comblicorn.py:120(blocks)
+        1    0.000    0.000    0.001    0.001 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/during_inference/__comblicorn.py:81(score_disjoint)
+        1    0.001    0.001    0.001    0.001 {built-in method pyhlicorn.cpylibs.comblicorn.combLicornDisjoint}
+       52    0.001    0.000    0.001    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+        1    0.000    0.000    0.001    0.001 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/pandas/core/frame.py:694(__init__)
+        4    0.000    0.000    0.001    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/during_inference/__comblicorn.py:49(__init__)
+        4    0.000    0.000    0.001    0.000 /Users/wajdi.dhifli/Desktop/GitHub/SmallRegNet/development/pyhlicorn_performance/optimized/pyhlicorn/during_inference/__comblicorn.py:29(_membership)
+        1    0.000    0.000    0.001    0.001 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/pandas/core/internals/construction.py:423(dict_to_mgr)
+       31    0.000    0.000    0.001    0.000 {method 'sum' of 'numpy.ndarray' objects}
+       31    0.000    0.000    0.001    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/_methods.py:50(_sum)
+       10    0.000    0.000    0.000    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/numeric.py:460(count_nonzero)
+      521    0.000    0.000    0.000    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:915(sort)
+        1    0.000    0.000    0.000    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/pandas/core/internals/construction.py:96(arrays_to_mgr)
+        1    0.000    0.000    0.000    0.000 /Users/wajdi.dhifli/miniconda3/lib/python3.12/site-packages/pandas/core/indexes/base.py:475(__new__)
+
+
