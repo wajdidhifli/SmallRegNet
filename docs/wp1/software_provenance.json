@@ -73,6 +73,11 @@
         "installed_sha256": "e11c3361216bce744798fba5ad3511629001cddcba339fb1da811fb8fafc2eb0"
       },
       {
+        "file": "pyhlicorn/cpylibs/comblicorn.c",
+        "source_sha256": "8455a064409485b6ef61d2c9a07c953258bc66001654e813253b923ab1fef58e",
+        "installed_sha256": "8455a064409485b6ef61d2c9a07c953258bc66001654e813253b923ab1fef58e"
+      },
+      {
         "file": "pyhlicorn/data/__init__.py",
         "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "installed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"

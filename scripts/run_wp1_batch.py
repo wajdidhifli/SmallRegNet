@@ -26,7 +26,7 @@ def main():
     p.add_argument('--phase',choices=['core','full'],default='core',help='Core: one split-half pair per tissue; full: original 26-job diagnostic plan')
     args=p.parse_args()
     if not 1<=args.workers<=4:raise ValueError('At most four 4-worker inference jobs permitted')
-    verify_snapshot()
+    verify_snapshot(allow_record=True)
     plan=diagnostic_jobs(json.loads((ROOT/'docs/wp1_v2/diagnostic_plan.json').read_text()),args.phase)
     plan.sort(key=lambda j:(0 if j['study']=='main' and j['job']=='prior' else 1 if j['job']=='silver' else 2 if j['job']=='prior' else 3,j['cancer'],j['job']))
     batch=ROOT/'outputs/wp1_v2/batch'

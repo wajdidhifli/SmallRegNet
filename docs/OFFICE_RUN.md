@@ -35,11 +35,7 @@ One queue worker runs one four-worker pyHLicorn job at a time. Increase queue
 concurrency only if office resources justify it. There is no reason to change
 gene counts, supports, inference version or biological parameters for the move.
 
-**Portability check:** the runner currently checks the exact installed Python
-sources and native-binary hashes recorded on this Mac. A Linux machine or a
-different native build needs its build provenance recorded and the runtime
-check adapted before use; do not bypass that check or claim the commands are
-already tested on the office machine. No office deployment has been performed.
+**Portability resolution:** The runner verifies the pinned pyHLicorn Git commit (`a9b1f5ca...`), all 27 Python sources, and the C source (`comblicorn.c`, SHA256 `8455a064409485b6ef61d2c9a07c953258bc66001654e813253b923ab1fef58e`). On a different OS (e.g. Linux x86_64) or a different native build, the batch runner (`run_wp1_batch.py`) or the standalone script (`python scripts/record_office_provenance.py`) performs a functional check on the native kernel and records host build provenance in `docs/wp1/office_software_provenance.json`. Tampered sources or binaries are strictly rejected. No actual execution on the physical office host has been performed yet.
 
 ## Then the smallest useful adaptation pilot
 
