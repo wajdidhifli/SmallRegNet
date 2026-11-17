@@ -1,0 +1,219 @@
+{
+  "caveat": "Different wall times do not establish biological accuracy or small-N reliability; no existing run was changed",
+  "results": [
+    {
+      "cancer": "BRCA",
+      "metadata": {
+        "execution": {
+          "max_candidate_pairs": null,
+          "memory_budget_bytes": 16000000000,
+          "mining_options": {
+            "spill_threshold_bytes": 1600000000
+          },
+          "spark_partitions": null
+        },
+        "gene_list": 25,
+        "inference_elapsed_seconds": 9.420605166815221,
+        "interactions": 1607,
+        "memory_plan": {
+          "budget_bytes": 16000000000,
+          "effective_workers": 8,
+          "estimated_driver_reserve_bytes": 268435456,
+          "estimated_single_worker_fits": true,
+          "estimated_worker_bytes": 239416408,
+          "hard_cap": false,
+          "output_headroom_fraction": 0.25,
+          "requested_workers": 8,
+          "unbounded_components": [
+            "retained boundary ties",
+            "final result frames",
+            "network export"
+          ]
+        },
+        "mining": {
+          "algorithm": "vertical",
+          "candidate_file_bytes": 0,
+          "chunk_bytes": 1048576,
+          "closure_scope": "max_coreg",
+          "compact_buffer_bytes": 464228,
+          "enumeration": {
+            "boundary_intersections": 2557159,
+            "extent_intersections": 782317,
+            "max_boundary_dfs_depth": 3,
+            "max_dfs_depth": 3
+          },
+          "itemsets": 87085,
+          "min_coreg_occurrences": 16,
+          "multi_item_target": "size-bounded closed",
+          "ordering": "cardinality then canonical enumeration",
+          "regulators": 1257,
+          "resident_candidate_payload_bytes": 464228,
+          "seconds": 0.6679295841604471,
+          "spill_threshold_bytes": 1600000000,
+          "storage": "memory",
+          "transaction_bitsets_python_bytes": 30564,
+          "transactions": 160,
+          "vertical_bitsets_python_bytes": 60176
+        },
+        "target_genes": 25,
+        "tf_list": 1257,
+        "transcription_factors": 542
+      },
+      "output_hashes": {
+        "cli.log": "e21ea45443e7f0565d513501041be951e2caf7c117ce160fef87fd2e476250dc",
+        "models.csv": "db3dbe2be5784765993269f90a4575f36dc7bcae39b8117356ac05e6ad3c987f",
+        "network.json.gz": "2a085ea83a4297ba97735cf81bc49bbe155a01796ceea2828bfc27deeb1c5b45",
+        "started.json": "2dea0ef9e7df11e4c51fb7fb165f3e7e5fc1d47835c98095e2acc8a9102eea45",
+        "targets.txt": "7b3c79b267e5b92c7fd95d3a0173fac1c1f03c7cef9d61a30ee6b281805eec8a"
+      },
+      "patients": 80,
+      "retained_models": 5890,
+      "seconds": 10.75036987522617,
+      "study": "main",
+      "targets": 25
+    },
+    {
+      "cancer": "LUAD",
+      "metadata": {
+        "execution": {
+          "max_candidate_pairs": null,
+          "memory_budget_bytes": 16000000000,
+          "mining_options": {
+            "spill_threshold_bytes": 1600000000
+          },
+          "spark_partitions": null
+        },
+        "gene_list": 25,
+        "inference_elapsed_seconds": 1.8287947089411318,
+        "interactions": 962,
+        "memory_plan": {
+          "budget_bytes": 16000000000,
+          "effective_workers": 8,
+          "estimated_driver_reserve_bytes": 268435456,
+          "estimated_single_worker_fits": true,
+          "estimated_worker_bytes": 139724788,
+          "hard_cap": false,
+          "output_headroom_fraction": 0.25,
+          "requested_workers": 8,
+          "unbounded_components": [
+            "retained boundary ties",
+            "final result frames",
+            "network export"
+          ]
+        },
+        "mining": {
+          "algorithm": "vertical",
+          "candidate_file_bytes": 0,
+          "chunk_bytes": 1048576,
+          "closure_scope": "max_coreg",
+          "compact_buffer_bytes": 4806,
+          "enumeration": {
+            "boundary_intersections": 549574,
+            "extent_intersections": 547581,
+            "max_boundary_dfs_depth": 3,
+            "max_dfs_depth": 3
+          },
+          "itemsets": 1795,
+          "min_coreg_occurrences": 54,
+          "multi_item_target": "size-bounded closed",
+          "ordering": "cardinality then canonical enumeration",
+          "regulators": 1203,
+          "resident_candidate_payload_bytes": 4806,
+          "seconds": 0.23766791680827737,
+          "spill_threshold_bytes": 1600000000,
+          "storage": "memory",
+          "transaction_bitsets_python_bytes": 86740,
+          "transactions": 532,
+          "vertical_bitsets_python_bytes": 114808
+        },
+        "target_genes": 25,
+        "tf_list": 1203,
+        "transcription_factors": 483
+      },
+      "output_hashes": {
+        "cli.log": "147b3c0cf027a22db7e1a01b5330f0767b2c2d79b0ab155b22eb8b0d2691bcc4",
+        "models.csv": "2656a0ba4054a469807e9271377208f4694ede7e0844b264db5145b232dbb2cd",
+        "network.json.gz": "91dc09db8907693d6d2d7b9b438fd1946732ff301f589b080c0ebe3c6916ba6f",
+        "started.json": "394f5d7270e4e9fed7c103ba04e1a24b9b7768dc18073533b0580fc81982c629",
+        "targets.txt": "43b7161b888318d0355618cfa2713ac9238c19d181d7b0a361eae24a7518a762"
+      },
+      "patients": 266,
+      "retained_models": 2062,
+      "seconds": 3.0445824172347784,
+      "study": "main",
+      "targets": 25
+    },
+    {
+      "cancer": "BRCA",
+      "metadata": {
+        "execution": {
+          "max_candidate_pairs": null,
+          "memory_budget_bytes": 16000000000,
+          "mining_options": {
+            "spill_threshold_bytes": 1600000000
+          },
+          "spark_partitions": null
+        },
+        "gene_list": 25,
+        "inference_elapsed_seconds": 269.9297770410776,
+        "interactions": 1822,
+        "memory_plan": {
+          "budget_bytes": 16000000000,
+          "effective_workers": 8,
+          "estimated_driver_reserve_bytes": 268435456,
+          "estimated_single_worker_fits": true,
+          "estimated_worker_bytes": 331042436,
+          "hard_cap": false,
+          "output_headroom_fraction": 0.25,
+          "requested_workers": 8,
+          "unbounded_components": [
+            "retained boundary ties",
+            "final result frames",
+            "network export"
+          ]
+        },
+        "mining": {
+          "algorithm": "vertical",
+          "candidate_file_bytes": 0,
+          "chunk_bytes": 1048576,
+          "closure_scope": "max_coreg",
+          "compact_buffer_bytes": 1651632,
+          "enumeration": {
+            "boundary_intersections": 2983800,
+            "extent_intersections": 645553,
+            "max_boundary_dfs_depth": 3,
+            "max_dfs_depth": 3
+          },
+          "itemsets": 278001,
+          "min_coreg_occurrences": 6,
+          "multi_item_target": "size-bounded closed",
+          "ordering": "cardinality then canonical enumeration",
+          "regulators": 1257,
+          "resident_candidate_payload_bytes": 1651632,
+          "seconds": 0.7689928328618407,
+          "spill_threshold_bytes": 1600000000,
+          "storage": "memory",
+          "transaction_bitsets_python_bytes": 11312,
+          "transactions": 60,
+          "vertical_bitsets_python_bytes": 40216
+        },
+        "target_genes": 25,
+        "tf_list": 1257,
+        "transcription_factors": 661
+      },
+      "output_hashes": {
+        "cli.log": "4711a65e4b648ac594d091da5bdb7550ab6e3ddc24d64ac794a127c4e6d4db71",
+        "models.csv": "0bf4724820509840dfcc7f8c767fb100a28f013088d3c42c82cde5b04cd7d80d",
+        "network.json.gz": "73aaa7908c186d94294a0f49c90d4a4916cba6f087ecb73f4cee4a19823b923b",
+        "started.json": "c4e2b294830f39a399161e1c6d1d6405cf5dd0aa89fee0e3b5a846d03de32e7d",
+        "targets.txt": "b0095339e68ed464371e6a19bb0f3b9661810e292135995642f644125dafd023"
+      },
+      "patients": 30,
+      "retained_models": 35196,
+      "seconds": 272.5245591667481,
+      "study": "normal_control",
+      "targets": 25
+    }
+  ],
+  "scope": "source_only_runtime_trial_no_silver_or_adaptation_selection"
+}
