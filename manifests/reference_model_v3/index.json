@@ -1,0 +1,78 @@
+{
+  "node_index_sha256": "06b0b53040e373ec22d4d1ec5968fb91c43c0ca484578b9d3df926b4bc919d2b",
+  "records": {
+    "BRCA/main": {
+      "artifact_hashes": {
+        "model.pt": "beb42f60008f00ab6e21862d012889fb23c45149ba5758da097fdfa2ec6f112d",
+        "started.json": "df4627256b1f2b3dbb48664db4f07ab98cd5dc2dea980f52c0a03f48b07446dc",
+        "success.json": "b1611ece26e2edf67919ce46c5b3352bf118917c87ff71ddae270f46528bf424"
+      },
+      "directory": "outputs/reference_corrected_v1/BRCA/main/attempt_01",
+      "source_config": "configs/n35_pilot_candidate_v4.json",
+      "source_patients": 80,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "aedcd0e122516d4a4145e411db43ea56c484c76ca79c8ee7461a2900ac19fb56",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    },
+    "BRCA/normal_control": {
+      "artifact_hashes": {
+        "model.pt": "fa20a8fd383b43277c6000b80ca458193fa905ad1cb54a33b2d061d8b7d9b112",
+        "started.json": "0d6935308721f8583770586ed11da4e758ae28e6332b25652624a7d8103d6dd9",
+        "success.json": "c8db4d8c1eed5030de1fe044522295d88b83360144c0298eda2a940c4ef2b750"
+      },
+      "directory": "outputs/reference_optimizer_free_diagnostic_v1/BRCA/normal_control/attempt_01",
+      "source_config": "configs/n35_pilot_candidate_v2.json",
+      "source_patients": 30,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "c17a09e477333a548fc147a5824a250953eec8f6c30c5fe170e3de4933b344c2",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    },
+    "LUAD/main": {
+      "artifact_hashes": {
+        "model.pt": "90484b5454f03b049300e7d897303512588dade5ce2dda1cd77750a07618b0b5",
+        "started.json": "8e076aceec3e8823fdf0278b1d3a67e3242df45f4db72e39f279e4c83b70e194",
+        "success.json": "0cf7093aae5182e29e70a118b669e7c13f8ed33b6f2b159e271993896afd4f1e"
+      },
+      "directory": "outputs/reference_corrected_v1/LUAD/main/attempt_01",
+      "source_config": "configs/n35_pilot_candidate_v4.json",
+      "source_patients": 266,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "aedcd0e122516d4a4145e411db43ea56c484c76ca79c8ee7461a2900ac19fb56",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    },
+    "LUAD/normal_control": {
+      "artifact_hashes": {
+        "model.pt": "0ebf6e6d577593deae0e39e1194073e22a637f4736fcce76e031c171b68e65cb",
+        "started.json": "886df9da3fca6349503c8d1dc9f6461c33c644e1c356633347964ffdcd89b580",
+        "success.json": "b2973d544463685c4930a6426f56b87c08ceb08d95a89cbafab73700ef809b8b"
+      },
+      "directory": "outputs/reference_optimizer_free_diagnostic_v1/LUAD/normal_control/attempt_01",
+      "source_config": "configs/n35_pilot_candidate_v2.json",
+      "source_patients": 216,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "c17a09e477333a548fc147a5824a250953eec8f6c30c5fe170e3de4933b344c2",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    }
+  },
+  "reference_training": {
+    "beta": "linear from 0 to 1 across first 200 steps, then 1",
+    "device": "cpu",
+    "dtype": "float32",
+    "encoder_mode": "free",
+    "initial_observation_std": 0.1,
+    "learning_rate": 0.001,
+    "model": "ReferenceVAE",
+    "noise_optimizer": "profiled_mle",
+    "prior_std": 0.31622776601683794,
+    "seed": 20261118,
+    "steps": 10000,
+    "torch_threads": 4,
+    "training_pool": "normal_reference for main; normal_control_reference for controls",
+    "vae_estimator": "analytic"
+  },
+  "scope": "normal-reference fits only; matching control diagnostics reused without retraining"
+}

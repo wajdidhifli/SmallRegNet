@@ -21,6 +21,7 @@ from smallregnet.provenance import sha256, json_once
 from smallregnet.node_universe import project_nodes
 from smallregnet.reference_models import ReferenceVAE
 from smallregnet.pilot import internal_controls
+from smallregnet.reference_registry import registered_reference
 from smallregnet.netrex import fit_candidate
 from smallregnet.network_inputs import project_best_candidates
 from run_wp1_inference import verify_snapshot
@@ -34,6 +35,11 @@ def require_approval(path, config_path):
             or approval.get('scope') != 'N35_first_draw_execution_check'
             or approval.get('config_sha256') != sha256(config_path)):
         raise ValueError('Approval must explicitly match the fixed-preset execution-check configuration')
+    cfg=json.loads(Path(config_path).read_text())
+    if 'reference_checkpoint_index' in cfg:
+        index=Path(config_path).resolve().parents[1]/cfg['reference_checkpoint_index']
+        if approval.get('reference_checkpoint_index_sha256') != sha256(index):
+            raise ValueError('Approval must bind the registered reference checkpoints')
     return approval
 
 
@@ -57,7 +63,7 @@ def main():
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--approval', type=Path)
     args = parser.parse_args()
-    config_file = ROOT/'configs/n35_pilot_candidate_v3.json'
+    config_file = ROOT/'configs/n35_pilot_candidate_v4.json'
     require_approval(args.approval, config_file)
     cfg = json.loads(config_file.read_text())
     if cfg['adaptation']['gene_score'] != 'full_predictive_variance':
@@ -85,13 +91,14 @@ def main():
     nodes = json.loads(nodes_file.read_text())
     if sha256(ROOT/nodes['source_prior']) != nodes['source_sha256']:
         raise ValueError('Changed source prior')
-    reference = ROOT/'outputs/reference_v2'/args.tissue/args.study/'attempt_01'
+    reference = registered_reference(ROOT,cfg,f'{args.tissue}/{args.study}')
     success = json.loads((reference/'success.json').read_text())
     for name, digest in success['output_hashes'].items():
         if sha256(reference/name) != digest:
             raise ValueError('Changed reference checkpoint artifact')
     started = json.loads((reference/'started.json').read_text())
-    verify_reference_recipe(cfg, started, sha256(nodes_file), ROOT)
+    if started['settings'] != cfg['reference_training'] or started['node_manifest_sha256'] != sha256(nodes_file):
+        raise ValueError('Wrong registered reference recipe or nodes')
     prior = project_nodes(pd.read_csv(ROOT/nodes['source_prior'], index_col=0), nodes)
     expression = pd.read_csv(inputs/'expression.csv', index_col=0)
     r = expression.loc[nodes['regulators']].T.to_numpy()

@@ -69,3 +69,39 @@ model-implied scale, not proof of calibration or an edge posterior.
 N35 comparisons remain on hold until the original protocol gate is satisfied.
 This resolves a numerical/family mismatch before that review; it is not a
 claim that SmallRegNet improves on the prior or NetREX on independent patients.
+
+## Main references fitted after fixing the recipe
+
+| Frozen main normal reference | Donors | Prior MSE | Old masked/sample-Adam MSE | Corrected free/exact-profile MSE |
+|---|---:|---:|---:|---:|
+| Female breast |80|.4595|1.4148|.4227|
+| Lung |266|.5174|1.1818|.5187|
+
+The large discrepancy is removed on the main references as well. Lung is
+comparable to its prior, not superior. Final100-step loss windows change by
+about.015–.032%; noise is at its conditional optimum within float precision.
+These are training/reference diagnostics, not independent generalization or
+clinical adaptation results and not proof of a global optimum. The correction
+was fixed before fitting these main references; their outcomes did not select
+settings. Main reference fits use their own frozen normal donors; no model,
+normalization or checkpoint is shared with the separate normal controls.
+
+All four corrected fits are registered in manifests/reference_model_v3/index.json
+with actual training recipes, raw-artifact hashes, source-config provenance
+and node/input identities. Compatible diagnostic control fits are reused
+without retraining. The first-draw runner now resolves this index and requires
+its hash in any later run-approval record, preventing old/wrong encoder or
+optimizer checkpoints from silently being selected. Config v4 supersedes v3
+for reference-model selection; earlier artifacts remain immutable.
+
+63 tests pass, including exact expected NLL, analytic conditional-noise
+stationarity/improvement, restored RNG/gradient flags and registry corruption/
+recipe rejection. Four-model registration and source summary ran against the
+actual preserved checkpoints. See corrected_reference_fits_v1.json. The
+remaining comparative-protocol/tuning work is unchanged; no N35 fit launched.
+
+For any later AE-versus-VAE claim, match encoder freedom and decoder scoring
+path or explicitly identify those differences. Free inverse connections are
+not new biological GRN edges; the source decoder mask remains enforced and
+adaptation's edge-addition option is separate. No claim that the VAE's gain
+comes solely from probability rather than architecture is supported here.

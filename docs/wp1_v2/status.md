@@ -1,5 +1,14 @@
 # Current study status — 2026-11-18
 
+**Decoder update:** The investigation is resolved at the source-reference
+stage: exact Gaussian ELBO expectation, profiled shared-noise updates and
+the thesis's existing free encoder remove the large measured-TF decoder gap,
+while preserving the biological decoder mask. All four corrected checkpoints
+are registered;63 tests pass. See `decoder_resolution_v1.md`. No N35
+comparison has run; remaining comparative protocol/tuning review is unchanged.
+Earlier source-check status paragraphs below are historical.
+
+
 All10 core WP1 networks are complete. Source-only VAE fits and the bounded
 encoder diagnostic are now complete; no tumor adaptation or method evaluation
 has run. The suite now passes58 tests. The PI-approved full predictive-variance gene
