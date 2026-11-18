@@ -68,3 +68,19 @@ def test_explicit_options_and_finite_inputs_required():
         anchored_l2(*args, strength=1., allow_new_edges='yes')
     with pytest.raises(ValueError):
         select_genes([float('nan')], z_threshold=.5)
+
+
+def test_small_patient_space_solution_matches_full_regulator_space_solution():
+    rng = np.random.default_rng(431)
+    r = rng.normal(size=(5, 17))
+    x = rng.normal(size=(5, 3))
+    prior = rng.normal(size=(3, 17))
+    mu = np.array([.01, .1, 1.])
+    actual = anchored_l2(r, x, prior, np.ones(3, dtype=bool), strength=mu,
+                         adaptive_gamma=.5, allow_new_edges=True)
+    for j in range(3):
+        penalty = mu[j]/(abs(prior[j])**.5+1e-8)
+        scale = 2/x.size
+        expected = prior[j]+np.linalg.solve(scale*r.T@r+np.diag(penalty),
+                                            scale*r.T@(x[:, j]-r@prior[j]))
+        np.testing.assert_allclose(actual[j], expected, rtol=1e-11, atol=1e-12)

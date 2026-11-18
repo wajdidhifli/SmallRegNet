@@ -148,7 +148,7 @@ def gene_residual_scores(model, regulators, targets, *, variance, path='measured
 
 
 def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,
-                  beta_schedule=None, alignment_weight=None):
+                  beta_schedule=None, alignment_weight=None, progress=None):
     """Small explicit CPU training helper; caller supplies reference data ONLY.
 
     No splitting, preprocessing, early stopping, tuning or experiment dispatch.
@@ -188,6 +188,8 @@ def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,
                     raise FloatingPointError('Nonfinite reference gradient')
                 optimizer.step()
                 history.append({name: float(value.detach()) for name, value in terms.items()})
+                if progress is not None:
+                    progress(step+1, history[-1])
     finally:
         model.train(incoming_mode)
     return history

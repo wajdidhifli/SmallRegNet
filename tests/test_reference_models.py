@@ -84,7 +84,9 @@ def test_reference_training_learns_noise_and_reproduces_without_rng_side_effects
     rng = torch.random.get_rng_state().clone()
     m.eval(); n.eval()
     opts = dict(steps=5, learning_rate=.001, seed=41, beta_schedule=[0., .25, .5, .75, 1.])
-    history = fit_reference(m, x, r, **opts)
+    notifications = []
+    history = fit_reference(m, x, r, progress=lambda step, terms: notifications.append(step), **opts)
+    assert notifications == [1, 2, 3, 4, 5]
     assert not m.training and torch.equal(rng, torch.random.get_rng_state())
     assert not torch.equal(old_noise, m.log_observation_variance)
     fit_reference(n, x, r, **opts)

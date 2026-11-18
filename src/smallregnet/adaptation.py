@@ -60,7 +60,14 @@ def anchored_l2(regulators, targets, prior, selected, *, strength, allow_new_edg
         penalty = mu[j]*diagonal
         # Solve for delta, retaining the prediction from all frozen prior entries.
         residual = x[:, j]-r@w0[j]
-        lhs = scale*(design.T@design)+np.diag(penalty)
-        delta = solve(lhs, scale*(design.T@residual), assume_a='pos')
+        if design.shape[0] < design.shape[1]:
+            # Exact Woodbury identity: solve in patient space when N << TFs.
+            # Avoid a TF x TF factorization for every selected target.
+            inverse_penalty_design = design.T/penalty[:, None]
+            lhs = np.eye(len(design))+scale*(design@inverse_penalty_design)
+            delta = scale*inverse_penalty_design@solve(lhs, residual, assume_a='pos')
+        else:
+            lhs = scale*(design.T@design)+np.diag(penalty)
+            delta = solve(lhs, scale*(design.T@residual), assume_a='pos')
         after[j, active] += delta
     return after
