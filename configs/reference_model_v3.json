@@ -1,0 +1,43 @@
+{
+  "version": "reference-model-v3",
+  "date": "2026-11-18",
+  "status": "Corrected reference recipe from source-only diagnostics; not full comparative run authorization",
+  "comparative_runs_authorized": false,
+  "node_manifest_index": "manifests/adaptation_v1/index.json",
+  "architecture": {
+    "ae": "deterministic masked encoder and masked linear decoder",
+    "vae": "existing free linear Gaussian-mean encoder and reference-masked linear decoder; masked encoder retained as an explicit ablation",
+    "posterior_variance": "diagonal, one shared vector across reference patients",
+    "observation_variance": "one learned positive scalar shared across genes and patients",
+    "conditional_prior": "Normal(measured TF expression, prior_std squared times identity)",
+    "support_tolerance": 1e-06
+  },
+  "objective": {
+    "vae_reconstruction": "Gaussian negative log-likelihood including log variance and Gaussian constant",
+    "vae_kl": "analytic KL(q(z|X) || p(z|R))",
+    "reduction": "sum feature dimensions, mean reference patients, for each VAE term",
+    "stochastic_expectation": "exact analytic Gaussian expectation; original one-sample estimator retained for historical reproduction",
+    "ae": "per-patient summed squared reconstruction plus weighted summed TF alignment",
+    "adapter": "existing exact L2 anchored regression; no new L1 grid",
+    "noise_optimizer": "exact conditional shared-variance maximum likelihood after each neural Adam step; same ELBO and parameters"
+  },
+  "scoring": {
+    "primary_path": "measured TF expression through frozen reference decoder",
+    "gene_score": "mean squared target residual / (learned observation variance + prior variance * squared decoder row norm)",
+    "ae_vae_control": "same function and decoder path; explicitly provide the same reference scale to isolate other differences",
+    "inferred_path": "explicit ablation only; not independent prediction if target expression enters encoder",
+    "anchor_mapping": "strength_scale divided by (log1p(score) plus epsilon)",
+    "variance_fit": "reference-trained parameters only; no tested targets in predictive moments",
+    "simple_residual_control": "raw prior residual MSE in fixed source-standardized units; no VAE parameters",
+    "historical_thesis_score": "explicit observation-variance scalar remains available as a named ablation, not the primary score"
+  },
+  "still_required_for_study_configuration": [
+    "prior_std and initial observation_std",
+    "encoder mode, training steps, learning rate, seed and beta schedule",
+    "AE alignment weight where an AE comparison is run",
+    "gate threshold, anchor strength, adaptive gamma and primary edge-addition mode",
+    "explicit choice of untouched inferred prior versus trained decoder as adaptation anchor",
+    "fold-local tuning and NetREX validation contract",
+    "held-out prediction and uncertainty protocol sign-off"
+  ]
+}
