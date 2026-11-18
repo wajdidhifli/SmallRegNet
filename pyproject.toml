@@ -9,6 +9,9 @@ description = "Auditable same-tissue small-cohort regulatory network adaptation 
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24,<3", "pandas>=2", "scipy>=1.10", "scikit-learn>=1.3"]
 
+[project.optional-dependencies]
+models = ["torch>=2.2"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

@@ -1,5 +1,10 @@
 # Equation-to-code mapping
 
+**Update 2026-11-18:** The PI has now supplied the original master’s thesis.
+See [the thesis alignment review](thesis_method_alignment.md) for verified
+AE/VAE equations and page references. Statements below about the missing thesis
+describe the historical WP0 audit.
+
 No identifiable original student thesis was supplied. Equation numbering below
 is **only** the sequential displayed equations in
 `GRaPE_script/bioinformatics/main.tex`, not verified thesis numbering. The other

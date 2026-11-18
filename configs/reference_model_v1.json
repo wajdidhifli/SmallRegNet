@@ -1,0 +1,39 @@
+{
+  "version": "reference-model-v1",
+  "date": "2026-11-18",
+  "status": "PI-authorized implementation alignment; not a study-run configuration",
+  "comparative_runs_authorized": false,
+  "node_manifest_index": "manifests/adaptation_v1/index.json",
+  "architecture": {
+    "ae": "deterministic masked encoder and masked linear decoder",
+    "vae": "masked or free linear Gaussian-mean encoder and masked linear decoder",
+    "posterior_variance": "diagonal, one shared vector across reference patients",
+    "observation_variance": "one learned positive scalar shared across genes and patients",
+    "conditional_prior": "Normal(measured TF expression, prior_std squared times identity)",
+    "support_tolerance": 1e-6
+  },
+  "objective": {
+    "vae_reconstruction": "Gaussian negative log-likelihood including log variance and Gaussian constant",
+    "vae_kl": "analytic KL(q(z|X) || p(z|R))",
+    "reduction": "sum feature dimensions, mean reference patients, for each VAE term",
+    "stochastic_expectation": "one reparameterized latent sample per reference training step",
+    "ae": "per-patient summed squared reconstruction plus weighted summed TF alignment",
+    "adapter": "existing exact L2 anchored regression; no new L1 grid"
+  },
+  "scoring": {
+    "primary_path": "measured TF expression through frozen reference decoder",
+    "gene_score": "mean squared target residual divided by frozen reference observation variance",
+    "ae_vae_control": "same function and decoder path; explicitly provide the same reference scale to isolate other differences",
+    "inferred_path": "explicit ablation only; not independent prediction if target expression enters encoder",
+    "anchor_mapping": "strength_scale divided by (log1p(score) plus epsilon)"
+  },
+  "still_required_for_study_configuration": [
+    "prior_std and initial observation_std",
+    "encoder mode, training steps, learning rate, seed and beta schedule",
+    "AE alignment weight where an AE comparison is run",
+    "gate threshold, anchor strength, adaptive gamma and primary edge-addition mode",
+    "explicit choice of untouched inferred prior versus trained decoder as adaptation anchor",
+    "fold-local tuning and NetREX validation contract",
+    "held-out prediction and uncertainty protocol sign-off"
+  ]
+}

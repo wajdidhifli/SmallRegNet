@@ -12,7 +12,13 @@ recomputed descriptive scores on this restricted universe. The minimal L2
 anchored solver and edge-addition control have synthetic tests; the project
 suite passes 34 tests with four inherited NetREX matrix warnings. See
 `adaptation_v1_spec.md` for implemented scope and remaining model/tuning review.
-No comparative adaptation or full VAE fitting has run.
+No comparative adaptation or study VAE fitting has run.
+
+As of 2026-11-18, the thesis-aligned AE/VAE, proper shared-noise Gaussian
+likelihood, common scoring and L2 integration are implemented. The suite passes
+45 tests (four inherited NetREX warnings). Only tiny synthetic training checks
+were run. See `reference_model_v1.md`; numerical run settings and comparator
+validation remain before the N=35 pilot.
 
 ---
 

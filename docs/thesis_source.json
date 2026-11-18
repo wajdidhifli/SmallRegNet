@@ -1,0 +1,19 @@
+{
+  "source": "/Users/wajdi.dhifli/Downloads/Master Thesis - GRN and Transfer Learning - Memoire_Rapport_DE_CLERCQ_Allan_KALINKA_Quentin_M2DSS.pdf",
+  "sha256": "b024425fcd6b8ff5125fe071e46016a7f754242bea2dccf79664d89d797eb1e4",
+  "pages": 55,
+  "reviewed_pdf_pages": [
+    3,
+    4,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "review_date": "2026-11-18",
+  "method": "Visual inspection of rendered image-only PDF pages",
+  "review": "docs/thesis_method_alignment.md"
+}

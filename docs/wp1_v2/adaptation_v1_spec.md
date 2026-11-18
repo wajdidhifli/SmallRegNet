@@ -5,6 +5,12 @@ edge-addition on/off option and preparation of the minimal implementation in
 chat. This document records that scope before adaptation outputs. It does not
 approve comparative runs or replace the frozen WP1 inference specification.
 
+**Implementation update 2026-11-18:** The PI authorized the thesis-aligned
+reference-model corrections. AE/VAE code, learned-noise likelihood, common
+scoring and L2 integration are now implemented and synthetically tested; see
+[reference model v1](reference_model_v1.md). Unresolved run settings listed
+below still require a concrete study configuration before comparative fits.
+
 ## Fixed nodes (recorded)
 
 Select TF columns and target rows incident to at least one source-prior edge

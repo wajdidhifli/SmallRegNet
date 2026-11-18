@@ -1,5 +1,10 @@
 # WP0 architecture audit
 
+**Update 2026-11-18:** The PI has now supplied the original master’s thesis.
+See [the thesis alignment review](thesis_method_alignment.md) for verified
+AE/VAE equations and page references. Statements below about the missing thesis
+describe the historical WP0 audit.
+
 Audit date: 2026-11-16. Scope: supplied `legacy/`, the external
 `/Users/wajdi.dhifli/Desktop/GitHub/GRaPE_script`, and the installed pyHLicorn.
 Locations below beginning `GRaPE/` refer to that external repository. File
