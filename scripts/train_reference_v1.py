@@ -29,13 +29,18 @@ def main():
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--config', type=Path, default=ROOT/'configs/n35_pilot_candidate_v1.json')
     parser.add_argument('--preflight', type=Path, default=ROOT/'docs/wp1_v2/n35_preflight_v1.json')
-    parser.add_argument('--series', choices=['reference_v1', 'reference_v2'], default='reference_v1')
+    parser.add_argument('--series', choices=['reference_v1', 'reference_v2', 'reference_free_diagnostic_v1'], default='reference_v1')
+    parser.add_argument('--encoder-mode', choices=['masked', 'free'], help='Recorded source-only diagnostic override; does not change the adopted protocol')
     args = parser.parse_args()
     if args.attempt < 1:
         parser.error('Attempt must be positive')
     cfg_file = args.config.resolve()
     cfg = json.loads(cfg_file.read_text())
-    settings = cfg['reference_training']
+    settings = dict(cfg['reference_training'])
+    if args.encoder_mode is not None:
+        if args.series != 'reference_free_diagnostic_v1':
+            raise ValueError('Encoder overrides require a separate diagnostic output series')
+        settings['encoder_mode'] = args.encoder_mode
     preflight = json.loads(args.preflight.read_text())
     if preflight['config_sha256'] != sha256(cfg_file):
         raise ValueError('Configuration differs from preflight; make a new version')
@@ -82,6 +87,7 @@ def main():
         'scope': 'reference_normal_only_no_adaptation_or_comparison',
         'started_utc': datetime.now(timezone.utc).isoformat(), 'commit': commit,
         'config_sha256': sha256(cfg_file), 'settings': settings,
+        'diagnostic_encoder_override': args.encoder_mode,
         'code_sha256': {f: sha256(ROOT/f) for f in source_files},
         'node_manifest_sha256': sha256(node_path), 'prior_sha256': sha256(prior_path),
         'source_manifest_sha256': sha256(manifest_file),
