@@ -16,8 +16,9 @@ from run_wp1_inference import verify_snapshot
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, default=ROOT/'docs/wp1_v2/n35_preflight_v1.json')
+    parser.add_argument('--config', type=Path, default=ROOT/'configs/n35_pilot_candidate_v1.json')
     args = parser.parse_args()
-    cfg_path = ROOT/'configs/n35_pilot_candidate_v1.json'
+    cfg_path = args.config.resolve()
     cfg = json.loads(cfg_path.read_text())
     _, index = verify_snapshot()
     nodes_path = ROOT/cfg['node_index']

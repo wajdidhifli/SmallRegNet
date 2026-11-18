@@ -1,0 +1,114 @@
+{
+  "version": "N35-pilot-candidate-v2",
+  "status": "prepared_for_PI_protocol_review_not_execution_authorization",
+  "comparative_runs_authorized": false,
+  "tissues": [
+    "BRCA",
+    "LUAD"
+  ],
+  "studies": [
+    "main",
+    "normal_control"
+  ],
+  "sizes": [
+    35
+  ],
+  "execution_check_draws": [
+    1001
+  ],
+  "pilot_draws": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "node_index": "manifests/adaptation_v1/index.json",
+  "inference_config": "configs/wp1_v2.json",
+  "model_contract": "configs/reference_model_v1.json",
+  "reference_training": {
+    "model": "ReferenceVAE",
+    "encoder_mode": "masked",
+    "prior_std": 0.31622776601683794,
+    "initial_observation_std": 0.1,
+    "steps": 10000,
+    "learning_rate": 0.001,
+    "seed": 20261118,
+    "beta": "linear from 0 to 1 across first 200 steps, then 1",
+    "dtype": "float32",
+    "device": "cpu",
+    "torch_threads": 4,
+    "training_pool": "normal_reference for main; normal_control_reference for controls"
+  },
+  "adaptation": {
+    "anchor": "untouched pyHLicorn normal prior projected to fixed reference nodes",
+    "scoring_path": "measured",
+    "z_threshold": 0.5,
+    "anchor_family": "L2",
+    "adaptive_gamma": 0.5,
+    "epsilon": 1e-08,
+    "allow_new_edges": true,
+    "fixed_preset_strength_scale": 0.1,
+    "frozen_future_strength_grid": [
+      0.0001,
+      0.001,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      10.0,
+      100.0
+    ]
+  },
+  "netrex": {
+    "mandatory": true,
+    "source": "external/netrex/NetREX.py",
+    "fixed_preset_retention": 0.75,
+    "fixed_preset_total_edge_ratio": 1.2,
+    "iterations": 1000,
+    "bootstrap_count": 2,
+    "seed": 20261118,
+    "future_retention_grid": [
+      0.6,
+      0.75,
+      0.9
+    ],
+    "future_total_edge_grid": [
+      1.0,
+      1.2,
+      1.5
+    ],
+    "ranking": "native bootstrap ranking and consensus; inverse positive rank for AP"
+  },
+  "methods": [
+    "PRIOR",
+    "HLICORN_TARGET_ONLY",
+    "NETREX2018",
+    "SIMPLE_RESIDUAL_SELECT",
+    "UNGATED_ADAPTER",
+    "SMALLREGNET"
+  ],
+  "fixed_preset_scope": "First-draw execution check only; report no primary comparison claim and do not change preset after viewing silver outcomes",
+  "full_pilot_tuning": "nine configurations per tuned adapter and NetREX; same three patient folds; visible-target-only latent validation for NetREX; must pass validation tests before any full pilot fit",
+  "statistical_scope": "descriptive paired draws, not independent clinical replicates or confirmatory intervals",
+  "held_out_prediction": "measured TF expression only; mean squared error in source-standardized target scale; no E-dependent preprocessing or model selection",
+  "proposed_prediction_margin": "at most +0.05 absolute source-standardized MSE relative to PRIOR; operational tolerance, not a biological standard",
+  "netrex_prediction": "native consensus ranks cannot produce signed measured-TF prediction; report this endpoint as unavailable rather than fabricate weights",
+  "netrex_cf": "conditional supplementary method, compatibility and dependency validation pending; not a replacement for NetREX2018",
+  "no_launch_reasons": [
+    "PI approval of this concrete numerical protocol is not yet recorded",
+    "masked-gene validation contract for NetREX needs implementation and tests before full pilot tuning",
+    "source-only checkpoint integrity, target-only runner and per-method immutable attempts require end-to-end synthetic runner validation"
+  ],
+  "source_only_amendment": {
+    "previous_config_sha256": "9ec6df5e835c92fd3b1fdd919a87cb0f821a2d8ec19d8b11a1e66d6f9e58fa1f",
+    "reason": "Initial 1000-step normal-reference losses were still decreasing. Increase source training budget only; no target adaptation, silver ranking or E expression inspected.",
+    "other_settings": "unchanged"
+  }
+}

@@ -27,13 +27,16 @@ def main():
     parser.add_argument('--tissue', required=True, choices=['BRCA','LUAD'])
     parser.add_argument('--study', default='main', choices=['main','normal_control'])
     parser.add_argument('--attempt', type=int, default=1)
+    parser.add_argument('--config', type=Path, default=ROOT/'configs/n35_pilot_candidate_v1.json')
+    parser.add_argument('--preflight', type=Path, default=ROOT/'docs/wp1_v2/n35_preflight_v1.json')
+    parser.add_argument('--series', choices=['reference_v1', 'reference_v2'], default='reference_v1')
     args = parser.parse_args()
     if args.attempt < 1:
         parser.error('Attempt must be positive')
-    cfg_file = ROOT/'configs/n35_pilot_candidate_v1.json'
+    cfg_file = args.config.resolve()
     cfg = json.loads(cfg_file.read_text())
     settings = cfg['reference_training']
-    preflight = json.loads((ROOT/'docs/wp1_v2/n35_preflight_v1.json').read_text())
+    preflight = json.loads(args.preflight.read_text())
     if preflight['config_sha256'] != sha256(cfg_file):
         raise ValueError('Configuration differs from preflight; make a new version')
     entry = preflight['studies'][f'{args.tissue}/{args.study}']
@@ -69,7 +72,7 @@ def main():
                          prior_std=settings['prior_std'], observation_std=settings['initial_observation_std'],
                          encoder_mode=settings['encoder_mode'])
     torch.set_num_threads(settings['torch_threads'])
-    destination = ROOT/'outputs/reference_v1'/args.tissue/args.study/f'attempt_{args.attempt:02d}'
+    destination = ROOT/'outputs'/args.series/args.tissue/args.study/f'attempt_{args.attempt:02d}'
     destination.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
     commit = subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip()
