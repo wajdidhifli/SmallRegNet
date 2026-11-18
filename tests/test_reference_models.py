@@ -139,3 +139,14 @@ def test_active_score_adaptation_respects_edge_mode_without_changing_model(allow
         np.testing.assert_array_equal(result['weights'][absent], prior[absent])
     for k, v in m.state_dict().items():
         torch.testing.assert_close(v, before[k], rtol=0, atol=0)
+
+
+def test_conditional_predictive_moments_include_latent_and_observation_variance():
+    m, _, r = fixture()
+    mean, variance = m.conditional_predictive_moments(r)
+    weights = m.learned_weights()
+    covariance = m.prior_variance*(weights@weights.T)+m.observation_variance*torch.eye(3,dtype=weights.dtype)
+    distribution = torch.distributions.MultivariateNormal(r@weights.T,covariance_matrix=covariance)
+    torch.testing.assert_close(mean,distribution.mean)
+    torch.testing.assert_close(variance.expand_as(mean),distribution.variance)
+    assert (variance > m.observation_variance).all()

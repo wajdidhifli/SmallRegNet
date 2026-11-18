@@ -1,0 +1,152 @@
+"""One fixed first-draw all-method execution check after explicit protocol sign-off.
+
+No silver/E expression is opened and no primary metric is calculated here.
+This is not the ten-draw tuned pilot or a confirmatory comparison runner.
+"""
+import argparse
+import contextlib
+import gzip
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+import pandas as pd
+import torch
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'src'))
+from smallregnet.provenance import sha256, json_once
+from smallregnet.node_universe import project_nodes
+from smallregnet.reference_models import ReferenceVAE
+from smallregnet.pilot import internal_controls
+from smallregnet.netrex import fit_candidate
+from smallregnet.network_inputs import project_best_candidates
+from run_wp1_inference import verify_snapshot
+
+
+def require_approval(path, config_path):
+    if path is None or not Path(path).exists():
+        raise ValueError('PI protocol approval record required before any comparative method fits')
+    approval = json.loads(Path(path).read_text())
+    if (approval.get('status') != 'PI_approved'
+            or approval.get('scope') != 'N35_first_draw_execution_check'
+            or approval.get('config_sha256') != sha256(config_path)):
+        raise ValueError('Approval must explicitly match the fixed-preset execution-check configuration')
+    return approval
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--tissue', required=True, choices=['BRCA','LUAD'])
+    parser.add_argument('--study', default='main', choices=['main','normal_control'])
+    parser.add_argument('--attempt', type=int, default=1)
+    parser.add_argument('--approval', type=Path)
+    args = parser.parse_args()
+    config_file = ROOT/'configs/n35_pilot_candidate_v2.json'
+    require_approval(args.approval, config_file)
+    cfg = json.loads(config_file.read_text())
+    inference, _ = verify_snapshot()
+    plan_file = ROOT/'docs/wp1_v2/n35_target_only_plan_v1.json'
+    import hashlib
+    committed_plan = subprocess.check_output(['git','show','HEAD:docs/wp1_v2/n35_target_only_plan_v1.json'],cwd=ROOT)
+    if hashlib.sha256(committed_plan).hexdigest() != sha256(plan_file):
+        raise ValueError('Target-only plan must be committed and unchanged')
+    plan = json.loads(plan_file.read_text())
+    if plan['inference_config_sha256'] != sha256(ROOT/'configs/wp1_v2.json'):
+        raise ValueError('Target-only inference configuration changed')
+    job = next(j for j in plan['jobs'] if (j['tissue'],j['study']) == (args.tissue,args.study))
+    inputs = ROOT/job['inputs']
+    for name, digest in job['input_hashes'].items():
+        if sha256(inputs/name) != digest:
+            raise ValueError('Changed prepared target-only input')
+    if sha256(ROOT/job['manifest']) != job['manifest_sha256']:
+        raise ValueError('Changed target draw')
+    nodes_file = ROOT/'manifests/adaptation_v1'/args.tissue/args.study/'nodes.json'
+    node_index = json.loads((ROOT/cfg['node_index']).read_text())
+    if sha256(nodes_file) != node_index['records'][f'{args.tissue}/{args.study}/prior']['sha256']:
+        raise ValueError('Changed node manifest')
+    nodes = json.loads(nodes_file.read_text())
+    if sha256(ROOT/nodes['source_prior']) != nodes['source_sha256']:
+        raise ValueError('Changed source prior')
+    reference = ROOT/'outputs/reference_v2'/args.tissue/args.study/'attempt_01'
+    success = json.loads((reference/'success.json').read_text())
+    for name, digest in success['output_hashes'].items():
+        if sha256(reference/name) != digest:
+            raise ValueError('Changed reference checkpoint artifact')
+    started = json.loads((reference/'started.json').read_text())
+    if (started['settings'] != cfg['reference_training']
+            or started['config_sha256'] != sha256(config_file)
+            or started['node_manifest_sha256'] != sha256(nodes_file)):
+        raise ValueError('Reference checkpoint does not match proposed protocol/nodes')
+    prior = project_nodes(pd.read_csv(ROOT/nodes['source_prior'], index_col=0), nodes)
+    expression = pd.read_csv(inputs/'expression.csv', index_col=0)
+    r = expression.loc[nodes['regulators']].T.to_numpy()
+    x = expression.loc[nodes['targets']].T.to_numpy()
+    model_settings = cfg['reference_training']
+    model = ReferenceVAE(torch.tensor(prior.to_numpy(), dtype=torch.float32),
+                         prior_std=model_settings['prior_std'],
+                         observation_std=model_settings['initial_observation_std'],
+                         encoder_mode=model_settings['encoder_mode'])
+    model.load_state_dict(torch.load(reference/'model.pt', map_location='cpu', weights_only=True))
+    model.eval()
+    torch.set_num_threads(model_settings['torch_threads'])
+    if args.attempt < 1:
+        raise ValueError('Positive attempt required')
+    dest = ROOT/'outputs/n35_execution_v1'/args.tissue/args.study/f'attempt_{args.attempt:02d}'
+    dest.mkdir(parents=True, exist_ok=False)
+    json_once(dest/'started.json', {'scope':'first_draw_execution_only_no_silver_or_E_evaluation',
+        'config_sha256': sha256(config_file), 'approval_sha256': sha256(args.approval),
+        'reference_checkpoint_sha256': sha256(reference/'model.pt'), 'target_job': job,
+        'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        'seed':1001, 'N':35})
+    start = time.monotonic()
+    try:
+        with (dest/'execution.log').open('x', buffering=1) as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+            settings = cfg['adaptation']
+            results = internal_controls(model, r, x, prior.to_numpy(), z_threshold=settings['z_threshold'],
+                strength_scale=settings['fixed_preset_strength_scale'], adaptive_gamma=settings['adaptive_gamma'],
+                allow_new_edges=settings['allow_new_edges'], epsilon=settings['epsilon'])
+            for name, result in results.items():
+                pd.DataFrame(result['weights'], index=prior.index, columns=prior.columns).to_csv(dest/f'{name}.csv')
+                if name != 'PRIOR':
+                    pd.DataFrame({'gene_id':prior.index,'score':result['scores'],
+                        'selected':result['selected'],'strength':result['strengths']}).to_csv(dest/f'{name}_selection.csv',index=False)
+            external = cfg['netrex']
+            native = fit_candidate(pd.DataFrame(x.T,index=prior.index,columns=expression.columns),
+                prior.abs().gt(nodes['support_tolerance']).astype(float),
+                upstream_path=ROOT/external['source'], workdir=dest/'netrex_native',
+                retention=external['fixed_preset_retention'], total_edge_ratio=external['fixed_preset_total_edge_ratio'],
+                iterations=external['iterations'], seed=external['seed'])
+            pd.DataFrame(native['scores'], index=prior.index,columns=prior.columns).to_csv(dest/'NETREX2018.csv')
+            params = inference['pyhlicorn']
+            raw = dest/'target_only_native'; raw.mkdir()
+            executable = shutil.which('pyhlicorn')
+            if executable is None:
+                raise FileNotFoundError('Pinned pyhlicorn CLI not installed')
+            command = [executable,'--expr',str(inputs/'expression.csv'),'--disc',str(inputs/'discrete.csv'),
+                '--tf',str(inputs/'tfs.txt'),'--targets',str(inputs/'targets.txt'),
+                '--min-gene-support',str(params['min_gene_support']),'--min-coreg-support',str(params['min_coreg_support']),
+                '--max-coreg',str(params['max_coreg']),'--search-thresh',str(params['search_thresh']),
+                '--n-grn',str(params['n_grn']),'--n-jobs',str(params['n_jobs']),'--memory-budget',params['memory_budget'],
+                '--out-csv',str(raw/'models.csv'),'--out-json',str(raw/'network.json.gz'),'--compact-json']
+            json_once(raw/'command.json', command)
+            with (raw/'cli.log').open('x') as cli_log:
+                subprocess.run(command,cwd=ROOT,stdout=cli_log,stderr=subprocess.STDOUT,check=True)
+            with gzip.open(raw/'network.json.gz','rt') as handle:
+                models = json.load(handle)['GRN']
+            full = project_best_candidates(models,(inputs/'targets.txt').read_text().splitlines(),
+                                            (inputs/'tfs.txt').read_text().splitlines())
+            full.to_csv(raw/'full_universe_weights.csv')
+            project_nodes(full,nodes).to_csv(dest/'HLICORN_TARGET_ONLY.csv')
+        json_once(dest/'success.json', {'seconds':time.monotonic()-start,'metrics_computed':False,
+             'output_hashes':{str(p.relative_to(dest)):sha256(p) for p in dest.rglob('*') if p.is_file()}})
+        print('All-method first-draw execution complete; no evaluation:',dest)
+    except BaseException:
+        json_once(dest/'failure.json',{'seconds':time.monotonic()-start,'traceback':traceback.format_exc()})
+        raise
+
+
+if __name__ == '__main__':
+    main()

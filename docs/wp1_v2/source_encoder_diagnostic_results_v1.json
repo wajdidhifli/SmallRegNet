@@ -1,0 +1,76 @@
+{
+  "diagnostic_code_sha256": "78c85353f6d8d5feae9039f08f89e7423605c2b9c01c07fac1c98d802f8897b9",
+  "interpretation": "in-sample source fit, not independent generalization or superiority evidence",
+  "predictive_variance": "diagnostic mathematical identity, not an adopted new study score",
+  "records": {
+    "BRCA": {
+      "free": {
+        "checkpoint": "outputs/reference_free_diagnostic_v1/BRCA/normal_control/attempt_01/model.pt",
+        "checkpoint_sha256": "0cbd5c61f93ad1e453ba9d8b8321af81f84a359b0a5ed819f5429a10207d8cd6",
+        "encoder_TF_alignment_MSE": 0.18173633000525208,
+        "last100_loss_relative_change": -0.020067889526203864,
+        "mean_full_predictive_variance_score": 2.6518753233649277,
+        "mean_observation_only_score": 7.314771473085934,
+        "mean_total_conditional_predictive_variance": 0.1294862926006317,
+        "observation_variance": 0.05159592628479004,
+        "patients": 30,
+        "prior_measured_MSE": 0.42673715915822413,
+        "seconds": 77.39566558413208,
+        "source_expression_sha256": "fefe3c95694619a2c6ba3b3ebba18aaedca5f15c0c617027cdc56c30918b57f0",
+        "trained_inferred_mean_MSE": 0.1100571456426426,
+        "trained_measured_MSE": 0.37741240971542694
+      },
+      "masked": {
+        "checkpoint": "outputs/reference_v2/BRCA/normal_control/attempt_01/model.pt",
+        "checkpoint_sha256": "a38874ef332ac01a3b330b7ef0c4cb0061289bd4e26f42cc97fbddf244bc8d28",
+        "encoder_TF_alignment_MSE": 0.5774259596318776,
+        "last100_loss_relative_change": -0.008780812256911852,
+        "mean_full_predictive_variance_score": 4.321159588321422,
+        "mean_observation_only_score": 19.959178639697235,
+        "mean_total_conditional_predictive_variance": 0.16979530453681946,
+        "observation_variance": 0.04714013636112213,
+        "patients": 30,
+        "prior_measured_MSE": 0.42673715915822413,
+        "seconds": 110.51860970817506,
+        "source_expression_sha256": "fefe3c95694619a2c6ba3b3ebba18aaedca5f15c0c617027cdc56c30918b57f0",
+        "trained_inferred_mean_MSE": 0.0903632745246905,
+        "trained_measured_MSE": 0.9408784027313236
+      }
+    },
+    "LUAD": {
+      "free": {
+        "checkpoint": "outputs/reference_free_diagnostic_v1/LUAD/normal_control/attempt_01/model.pt",
+        "checkpoint_sha256": "f33f838534033f47aa12742deeea49f8c7d4cced11b2f8bdb865620121dd5850",
+        "encoder_TF_alignment_MSE": 0.5368656867181899,
+        "last100_loss_relative_change": -0.019333906006162138,
+        "mean_full_predictive_variance_score": 9.2973922124382,
+        "mean_observation_only_score": 36.875354055361164,
+        "mean_total_conditional_predictive_variance": 0.09975668787956238,
+        "observation_variance": 0.021265488117933273,
+        "patients": 216,
+        "prior_measured_MSE": 0.520567134441155,
+        "seconds": 100.85202212492004,
+        "source_expression_sha256": "73597f5eaf3379bd4f2543ccef692f40bf5f6a687cbf95cdd7c18563ee994a30",
+        "trained_inferred_mean_MSE": 0.25179382129941563,
+        "trained_measured_MSE": 0.7841724035088653
+      },
+      "masked": {
+        "checkpoint": "outputs/reference_v2/LUAD/normal_control/attempt_01/model.pt",
+        "checkpoint_sha256": "fa82d10eb1792d108bdb659b11044926ab94f078553a79a9d84b5c80c485c1d3",
+        "encoder_TF_alignment_MSE": 0.7204084264660334,
+        "last100_loss_relative_change": -0.020641591522175595,
+        "mean_full_predictive_variance_score": 9.680467247736935,
+        "mean_observation_only_score": 38.993412600889584,
+        "mean_total_conditional_predictive_variance": 0.13966192305088043,
+        "observation_variance": 0.030000992119312286,
+        "patients": 216,
+        "prior_measured_MSE": 0.520567134441155,
+        "seconds": 136.3929437501356,
+        "source_expression_sha256": "73597f5eaf3379bd4f2543ccef692f40bf5f6a687cbf95cdd7c18563ee994a30",
+        "trained_inferred_mean_MSE": 0.2540296101037675,
+        "trained_measured_MSE": 1.1698410641443806
+      }
+    }
+  },
+  "scope": "normal-control references only; no A/S/E expression, no automatic primary-mode adoption"
+}

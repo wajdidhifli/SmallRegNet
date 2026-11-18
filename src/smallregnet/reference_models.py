@@ -103,6 +103,21 @@ class ReferenceVAE(ReferenceAE):
         z = mean+torch.exp(.5*logvar)*torch.randn_like(mean) if self.training else mean
         return self.decode(z), mean, logvar
 
+    def conditional_predictive_moments(self, regulators):
+        """Exact marginal gene means/variances under p(X|R), diagnostic API.
+
+        Integrates p(z|R), NOT q(z|X). For a linear decoder the gene variance is
+        observation_variance + prior_variance * sum_TFs(weight**2).
+        This does not change the thesis scorer or imply empirical calibration.
+        Cross-gene covariances also exist; only marginal variances are returned.
+        """
+        if (regulators.ndim != 2 or regulators.shape[1] != self.reference_prior.shape[1]
+                or not torch.isfinite(regulators).all()):
+            raise ValueError('Finite sample x TF expression required')
+        weights = self.learned_weights()
+        variance = self.observation_variance+self.prior_variance*weights.square().sum(dim=1)
+        return self.decode(regulators), variance
+
     def objective(self, x, r, *, beta):
         _inputs(x, r, *self.reference_prior.shape)
         if not math.isfinite(beta) or beta < 0:

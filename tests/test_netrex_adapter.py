@@ -35,3 +35,31 @@ def test_unreviewed_source_is_rejected(tmp_path):
     path=tmp_path/'wrong.py'
     path.write_text('raise RuntimeError("must not execute")')
     with pytest.raises(ValueError,match='reviewed'): load_adapter(path)
+
+
+def test_native_candidate_bootstrap_validation_and_immutable_attempt(tmp_path):
+    from smallregnet.netrex import fit_candidate
+    upstream = Path(__file__).resolve().parents[1]/'external/netrex/NetREX.py'
+    if not upstream.exists():
+        pytest.skip('Optional pinned native source unavailable')
+    rng = np.random.default_rng(12)
+    genes = [f'g{i}' for i in range(8)]
+    expression = pd.DataFrame(rng.uniform(.1, 3., (8, 10)), index=genes,
+                              columns=[f'train{i}' for i in range(10)])
+    prior = pd.DataFrame([[1,0],[0,1]]*4, index=genes, columns=['r0','r1'])
+    visible = pd.DataFrame(rng.uniform(.1, 3., (2, 4)), index=['val0','val1'], columns=genes[:4])
+    options = dict(upstream_path=upstream, workdir=tmp_path/'native', retention=.75,
+                   total_edge_ratio=1.2, iterations=3, seed=17,
+                   validation_visible=visible, visible_indices=np.arange(4))
+    state = np.random.get_state()
+    result = fit_candidate(expression, prior, **options)
+    assert result['ranks'].shape == (8,2)
+    assert result['validation_prediction'].shape == (2,8)
+    assert np.isfinite(result['validation_prediction']).all()
+    after = np.random.get_state()
+    assert state[0] == after[0] and state[2:] == after[2:]
+    np.testing.assert_array_equal(state[1], after[1])
+    assert (tmp_path/'native/success.json').exists()
+    assert len(list((tmp_path/'native').glob('validation_prediction_bootstrap_*.csv'))) == 2
+    with pytest.raises(FileExistsError):
+        fit_candidate(expression, prior, **options)

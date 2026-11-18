@@ -1,0 +1,87 @@
+{
+  "inference_config_sha256": "866203981989ef30d14a7b7e0c99d4c969c07be1ae959ad53df38f78b604e4a7",
+  "jobs": [
+    {
+      "N": 35,
+      "features": "manifests/wp1_v2/BRCA/features_main.csv",
+      "features_sha256": "73cc244dd1c81d72b611aa036609e54e7792fd6f8aee6ec5576374609e78749f",
+      "full_inference_TFs": 1257,
+      "full_inference_targets": 2000,
+      "input_hashes": {
+        "discrete.csv": "da49a67e7a4a75a5e3414e6b9de4ce48d8e2d255c02210096a999c496b35c0b3",
+        "expression.csv": "7c84e8e519fafb4cc8ba63a8838e246e7e6ba79ac141db8385c496dab5fb54ce",
+        "targets.txt": "1b73515bfbf61891d3f6b94a0ad65178b3acf0f85514934f6478b93aecd24a5e",
+        "tfs.txt": "7d6b54bbe10d1c7dcc111800f678ed41a4151fed702df17b4f41bfc3b21335c3"
+      },
+      "inputs": "data/processed/adaptation_v1/BRCA/main/target_only_N35_seed1001",
+      "manifest": "manifests/wp1_v2/BRCA/draws/N35_seed1001.csv",
+      "manifest_sha256": "af002b1c356f161a8195adb96b8ee13786be2a8c9df7a690b62131f4d5a6fcca",
+      "projection": "Infer on full frozen WP1 universe, then project to adaptation_v1 nodes",
+      "seed": 1001,
+      "study": "main",
+      "tissue": "BRCA"
+    },
+    {
+      "N": 35,
+      "features": "manifests/wp1_v2/BRCA/features_normal_control.csv",
+      "features_sha256": "1e33cd314be8a1aa24feb4b1ed495a5ba6fd5c2755f0ab4c2ae4a78b142396e0",
+      "full_inference_TFs": 1258,
+      "full_inference_targets": 2000,
+      "input_hashes": {
+        "discrete.csv": "ec620155358665d26fce188c0a2a7aa62ee0496adb8cbf4673b551aa041463bb",
+        "expression.csv": "8ffe5b511fc9a42e338299d91534de3391c106ee30f7d666f03a6650b58e14cc",
+        "targets.txt": "ddf1345c5876b78d91c569832c5de210d4abf3f69bd1af49e819da6999abf1b7",
+        "tfs.txt": "fcd4c8586b674b2fa8a9443d4fcde172f6d52d7b45156c1a07899202b5775716"
+      },
+      "inputs": "data/processed/adaptation_v1/BRCA/normal_control/target_only_N35_seed1001",
+      "manifest": "manifests/wp1_v2/BRCA/normal_draws/N35_seed1001.csv",
+      "manifest_sha256": "496020761df5345ce72fc2d9bf59c1ae322ed9bbc0ddd089e3f48f8c5d31600e",
+      "projection": "Infer on full frozen WP1 universe, then project to adaptation_v1 nodes",
+      "seed": 1001,
+      "study": "normal_control",
+      "tissue": "BRCA"
+    },
+    {
+      "N": 35,
+      "features": "manifests/wp1_v2/LUAD/features_main.csv",
+      "features_sha256": "0ee593258c27f12d9e3690996f7298dc50bfe27765f5b9460e69603e397624b7",
+      "full_inference_TFs": 1222,
+      "full_inference_targets": 2000,
+      "input_hashes": {
+        "discrete.csv": "241d723fc4937aedb21844b9a88f8723a9c5a8f23da474a5670a091b882493fd",
+        "expression.csv": "2022d22576bf85a59aa34261e21aa3b95e03fa41d8ec2013c783a8d24d78b29a",
+        "targets.txt": "5945dca834ab359b39fe8ba295d4fabb3c5504928465f67f2ffe424fb364f6dd",
+        "tfs.txt": "ac44188e04952dc16c6f0b72e74af46b4845ef9402b3e4873f6c8a78e1e09110"
+      },
+      "inputs": "data/processed/adaptation_v1/LUAD/main/target_only_N35_seed1001",
+      "manifest": "manifests/wp1_v2/LUAD/draws/N35_seed1001.csv",
+      "manifest_sha256": "45d3b85a07dc2d6378c5617681dcc49650b421ffd93845d5b3ea59cdccee8b22",
+      "projection": "Infer on full frozen WP1 universe, then project to adaptation_v1 nodes",
+      "seed": 1001,
+      "study": "main",
+      "tissue": "LUAD"
+    },
+    {
+      "N": 35,
+      "features": "manifests/wp1_v2/LUAD/features_normal_control.csv",
+      "features_sha256": "f45bbef2e3b7eba56d5358fb72cf0420f032ce8422fa22f763366adcd2aa4955",
+      "full_inference_TFs": 1220,
+      "full_inference_targets": 2000,
+      "input_hashes": {
+        "discrete.csv": "406891d2a3c9c794f095d2b15333855a6d6c6eb4fb4f3ba579fa01d9639b5044",
+        "expression.csv": "98a013aebdced59d69ebb687caf9cc101885135830ba2598ed5bc8043a392ba1",
+        "targets.txt": "45b6db830f244fcd592f8f168ef786e4f24792c28d85fd45e1d4b3d3c54db375",
+        "tfs.txt": "10ee7e6855fe3627d0f70326eb80ed313151d970a26d537da807d2fff8fb0626"
+      },
+      "inputs": "data/processed/adaptation_v1/LUAD/normal_control/target_only_N35_seed1001",
+      "manifest": "manifests/wp1_v2/LUAD/normal_draws/N35_seed1001.csv",
+      "manifest_sha256": "37f64fdc6a5b9d61ef322b11d320d3057fb1ce7b6c9b3b89c58814bb35743b7e",
+      "projection": "Infer on full frozen WP1 universe, then project to adaptation_v1 nodes",
+      "seed": 1001,
+      "study": "normal_control",
+      "tissue": "LUAD"
+    }
+  ],
+  "preflight_sha256": "2f73ebcf261c656273a1e8202897e3084a0432947068c19d6bd030c1a7528926",
+  "status": "inputs_prepared_not_authorization_to_launch"
+}

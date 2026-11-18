@@ -1,0 +1,57 @@
+{
+  "adopted_scientific_changes": false,
+  "checkpoint_hashes": {
+    "outputs/reference_v2/BRCA/main/attempt_01/model.pt": "ecb1d99f9b54867df802f46aba6bf9a237341f073aafff8df935c8d561fccdcb",
+    "outputs/reference_v2/BRCA/normal_control/attempt_01/model.pt": "a38874ef332ac01a3b330b7ef0c4cb0061289bd4e26f42cc97fbddf244bc8d28",
+    "outputs/reference_v2/LUAD/main/attempt_01/model.pt": "f7362fca952b86dc96a2f98cbc71e34d7932093d8bfd586142f5b457f4c60d6f",
+    "outputs/reference_v2/LUAD/normal_control/attempt_01/model.pt": "fa82d10eb1792d108bdb659b11044926ab94f078553a79a9d84b5c80c485c1d3"
+  },
+  "checkpoints": "outputs/reference_v2/*/*/attempt_01",
+  "records": {
+    "BRCA/main": {
+      "encoder_TF_alignment_MSE": 0.7260521145442375,
+      "interpretation": "source-only diagnostic; predictive-variance expression follows the fixed linear Gaussian model, not an adopted new study score",
+      "mean_observation_only_normalized_score": 49.097526735494185,
+      "mean_prior_predictive_normalized_score": 6.738915009824082,
+      "mean_total_conditional_predictive_variance": 0.1831384003162384,
+      "observation_variance": 0.028815321624279022,
+      "prior_measured_MSE": 0.4594568026240824,
+      "trained_inferred_mean_MSE": 0.11844538044742695,
+      "trained_measured_MSE": 1.4147610238399029
+    },
+    "BRCA/normal_control": {
+      "encoder_TF_alignment_MSE": 0.5774259596318776,
+      "interpretation": "source-only diagnostic; predictive-variance expression follows the fixed linear Gaussian model, not an adopted new study score",
+      "mean_observation_only_normalized_score": 19.959178639697235,
+      "mean_prior_predictive_normalized_score": 4.321159588321422,
+      "mean_total_conditional_predictive_variance": 0.16979530453681946,
+      "observation_variance": 0.04714013636112213,
+      "prior_measured_MSE": 0.42673715915822413,
+      "trained_inferred_mean_MSE": 0.0903632745246905,
+      "trained_measured_MSE": 0.9408784027313236
+    },
+    "LUAD/main": {
+      "encoder_TF_alignment_MSE": 0.7444955437551297,
+      "interpretation": "source-only diagnostic; predictive-variance expression follows the fixed linear Gaussian model, not an adopted new study score",
+      "mean_observation_only_normalized_score": 46.11707083471296,
+      "mean_prior_predictive_normalized_score": 10.900888748721005,
+      "mean_total_conditional_predictive_variance": 0.13453462719917297,
+      "observation_variance": 0.025625284761190414,
+      "prior_measured_MSE": 0.5174024376039066,
+      "trained_inferred_mean_MSE": 0.24851706963209297,
+      "trained_measured_MSE": 1.1817630724915094
+    },
+    "LUAD/normal_control": {
+      "encoder_TF_alignment_MSE": 0.7204084264660334,
+      "interpretation": "source-only diagnostic; predictive-variance expression follows the fixed linear Gaussian model, not an adopted new study score",
+      "mean_observation_only_normalized_score": 38.993412600889584,
+      "mean_prior_predictive_normalized_score": 9.680467247736935,
+      "mean_total_conditional_predictive_variance": 0.13966192305088043,
+      "observation_variance": 0.030000992119312286,
+      "prior_measured_MSE": 0.520567134441155,
+      "trained_inferred_mean_MSE": 0.2540296101037675,
+      "trained_measured_MSE": 1.1698410641443806
+    }
+  },
+  "scope": "normal_reference_only; no A/S/E expression or method rankings"
+}

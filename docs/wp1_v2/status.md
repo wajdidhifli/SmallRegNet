@@ -1,4 +1,11 @@
-# Current same-tissue diagnostic status — 2026-11-17
+# Current study status — 2026-11-18
+
+All10 core WP1 networks are complete. Source-only VAE fits and the bounded
+encoder diagnostic are now complete; no tumor adaptation or method evaluation
+has run. The suite passes53 tests. A scientific gene-score choice is pending
+PI review; see `source_qa_review_v1.md`. No training job remains running.
+Earlier dated implementation records below are retained as history.
+
 
 All **10/10 core diagnostic jobs are complete**, including the BRCA normal
 control and both LUAD seed2001 halves. `scripts/summarize_wp1.py --phase core`
@@ -19,6 +26,18 @@ likelihood, common scoring and L2 integration are implemented. The suite passes
 45 tests (four inherited NetREX warnings). Only tiny synthetic training checks
 were run. See `reference_model_v1.md`; numerical run settings and comparator
 validation remain before the N=35 pilot.
+
+## Source-reference stage, 2026-11-18
+
+The N35 preflight and four first-draw target-only input sets are prepared.
+Four masked VAE references were fitted at1000 and10000 steps; two bounded
+free-encoder diagnostics used normal-control references only. All attempts
+and raw networks are preserved. Source QA found a training/scoring-path
+mismatch and distinguishes observation from full predictive variance.
+See `source_qa_review_v1.md` before comparative execution. No tumor adaptation
+or silver/E method evaluation has run. No source training job remains running.
+The project suite passes53 tests. The guarded first-draw runner is prepared;
+the full tuned ten-draw comparative pilot is not complete or approved.
 
 ---
 
