@@ -29,7 +29,7 @@ def main():
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--config', type=Path, default=ROOT/'configs/n35_pilot_candidate_v1.json')
     parser.add_argument('--preflight', type=Path, default=ROOT/'docs/wp1_v2/n35_preflight_v1.json')
-    parser.add_argument('--series', choices=['reference_v1', 'reference_v2', 'reference_free_diagnostic_v1', 'reference_optimizer_diagnostic_v1'], default='reference_v1')
+    parser.add_argument('--series', choices=['reference_v1', 'reference_v2', 'reference_free_diagnostic_v1', 'reference_optimizer_diagnostic_v1', 'reference_optimizer_free_diagnostic_v1'], default='reference_v1')
     parser.add_argument('--encoder-mode', choices=['masked', 'free'], help='Recorded source-only diagnostic override; does not change the adopted protocol')
     parser.add_argument('--vae-estimator', choices=['sampled','analytic'])
     parser.add_argument('--noise-optimizer', choices=['adam','profiled_mle'])
@@ -40,11 +40,11 @@ def main():
     cfg = json.loads(cfg_file.read_text())
     settings = dict(cfg['reference_training'])
     if args.encoder_mode is not None:
-        if args.series != 'reference_free_diagnostic_v1':
+        if args.series not in ('reference_free_diagnostic_v1', 'reference_optimizer_free_diagnostic_v1'):
             raise ValueError('Encoder overrides require a separate diagnostic output series')
         settings['encoder_mode'] = args.encoder_mode
     if args.vae_estimator is not None or args.noise_optimizer is not None:
-        if args.series != 'reference_optimizer_diagnostic_v1':
+        if args.series not in ('reference_optimizer_diagnostic_v1', 'reference_optimizer_free_diagnostic_v1'):
             raise ValueError('Optimization changes require a separate diagnostic series')
         settings['vae_estimator'] = args.vae_estimator or 'sampled'
         settings['noise_optimizer'] = args.noise_optimizer or 'adam'

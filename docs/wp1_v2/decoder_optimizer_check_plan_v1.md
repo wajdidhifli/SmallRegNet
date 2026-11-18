@@ -40,3 +40,15 @@ The approved full predictive-variance gene score is unchanged. A remaining
 source mean-decoder gap after optimization will be reported as a limitation
 of the model/scoring contract, not concealed by score rescaling. No tumor
 N35 experiment is part of this diagnostic.
+
+## Follow-up using the existing free encoder, if capacity remains limiting
+
+The first exact-optimization breast check reduces measured-TF source MSE
+from.941 to.507 and puts shared noise at its conditional optimum, but encoder
+TF error.452 remains close to the masked family's.432 capacity lower bound.
+Check the thesis's existing free encoder under the SAME exact-ELBO/profiled
+noise optimizer on the two normal-control reference cohorts. This separates
+encoder-family limitations from the numerical optimizer defect, without a new
+architecture, parameter grid or patient pool. Preserve separate
+reference_optimizer_free_diagnostic_v1 outputs and explicit runtime settings.
+No primary-mode switch or tumor comparison is authorized by this diagnostic.
