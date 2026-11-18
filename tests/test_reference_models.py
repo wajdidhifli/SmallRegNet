@@ -186,3 +186,41 @@ def test_adaptation_default_uses_full_predictive_variance():
         z_threshold=100.,strength_scale=.1,allow_new_edges=True)
     np.testing.assert_allclose(result['scores'],full_predictive_gene_scores(m,r,x).numpy())
     np.testing.assert_array_equal(result['weights'],m.reference_prior.numpy())
+
+
+def test_analytic_expected_elbo_includes_latent_variance_and_exact_kl():
+    m,x,r = fixture()
+    mean,logvar = m.encode(x)
+    weights=m.learned_weights()
+    expected_second_moment=(x-mean@weights.T).square()+logvar.exp()@weights.square().T
+    expected_nll=.5*(expected_second_moment/m.observation_variance
+                    +m.log_observation_variance+np.log(2*np.pi)).sum(1).mean()
+    q=torch.distributions.Normal(mean,(.5*logvar).exp())
+    p=torch.distributions.Normal(r,m.prior_variance.sqrt())
+    kl=torch.distributions.kl_divergence(q,p).sum(1).mean()
+    terms=m.expected_objective(x,r,beta=.4)
+    torch.testing.assert_close(terms['loss'],expected_nll+.4*kl)
+    plug_in=((x-mean@weights.T).square()).mean()
+    assert m.expected_reconstruction_mse(x) > plug_in
+
+
+def test_profiled_noise_is_stationary_and_improves_same_expected_objective():
+    m,x,r=fixture()
+    before=m.expected_objective(x,r,beta=1.)['loss'].detach()
+    optimum=m.expected_reconstruction_mse(x).detach()
+    m.profile_observation_variance(x)
+    torch.testing.assert_close(m.observation_variance,optimum)
+    after=m.expected_objective(x,r,beta=1.)['loss']
+    assert after.detach() <= before
+    after.backward()
+    torch.testing.assert_close(m.log_observation_variance.grad,torch.zeros_like(m.log_observation_variance),atol=1e-12,rtol=0)
+
+
+def test_analytic_profile_training_keeps_noise_at_exact_optimum_and_restores_flags():
+    m,x,r=fixture();m.eval()
+    rng=torch.random.get_rng_state().clone()
+    fit_reference(m,x,r,steps=5,learning_rate=.001,seed=41,beta_schedule=[0.,.25,.5,.75,1.],
+                  vae_estimator='analytic',noise_optimizer='profiled_mle')
+    assert not m.training and m.log_observation_variance.requires_grad
+    torch.testing.assert_close(m.observation_variance,m.expected_reconstruction_mse(x))
+    assert torch.equal(rng,torch.random.get_rng_state())

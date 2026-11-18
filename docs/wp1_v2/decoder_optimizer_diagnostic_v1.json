@@ -1,0 +1,76 @@
+{
+  "beta": 1.0,
+  "code_sha256": "6a8851d3d00ef90306136dd6506022e24076ffcd63aba74764efb24928c5c8a0",
+  "method": "closed-form stationary-coordinate checks, exact Gaussian expectations",
+  "records": {
+    "BRCA": {
+      "free": {
+        "checkpoint_sha256": "0cbd5c61f93ad1e453ba9d8b8321af81f84a359b0a5ed819f5429a10207d8cd6",
+        "current_noise": 0.05159592628479004,
+        "encoder_TF_alignment_MSE_current": 0.18173633000525208,
+        "encoder_TF_alignment_capacity_lower_bound": 5.478399891677833e-13,
+        "exact_negative_ELBO_current": 2687.904522492213,
+        "exact_negative_ELBO_decoder_coordinate_only": 2618.4613057761812,
+        "exact_negative_ELBO_noise_coordinate_only": 2091.3578915686458,
+        "exact_optimal_noise_given_current_encoder_decoder": 0.13107617080000028,
+        "measured_TF_MSE_after_optimal_decoder_given_q": 0.3804115079306772,
+        "measured_TF_MSE_current": 0.37741240971542694,
+        "measured_TF_MSE_direct_masked_least_squares_bound": 0.28235291597765105,
+        "median_posterior_variance_to_exact_coordinate_optimum": 0.946892439433355,
+        "noise_optimum_to_current_ratio": 2.540436430514093,
+        "source_expression_sha256": "fefe3c95694619a2c6ba3b3ebba18aaedca5f15c0c617027cdc56c30918b57f0"
+      },
+      "masked": {
+        "checkpoint_sha256": "a38874ef332ac01a3b330b7ef0c4cb0061289bd4e26f42cc97fbddf244bc8d28",
+        "current_noise": 0.04714013636112213,
+        "encoder_TF_alignment_MSE_current": 0.5774259596318776,
+        "encoder_TF_alignment_capacity_lower_bound": 0.43223803447721454,
+        "exact_negative_ELBO_current": 4863.626997368499,
+        "exact_negative_ELBO_decoder_coordinate_only": 4856.620539561007,
+        "exact_negative_ELBO_noise_coordinate_only": 4347.497035459087,
+        "exact_optimal_noise_given_current_encoder_decoder": 0.11326517759208139,
+        "measured_TF_MSE_after_optimal_decoder_given_q": 0.9508732741939246,
+        "measured_TF_MSE_current": 0.9408784027313236,
+        "measured_TF_MSE_direct_masked_least_squares_bound": 0.28235291597765105,
+        "median_posterior_variance_to_exact_coordinate_optimum": 0.9684818940032467,
+        "noise_optimum_to_current_ratio": 2.402733346471491,
+        "source_expression_sha256": "fefe3c95694619a2c6ba3b3ebba18aaedca5f15c0c617027cdc56c30918b57f0"
+      }
+    },
+    "LUAD": {
+      "free": {
+        "checkpoint_sha256": "f33f838534033f47aa12742deeea49f8c7d4cced11b2f8bdb865620121dd5850",
+        "current_noise": 0.021265488117933273,
+        "encoder_TF_alignment_MSE_current": 0.5368656867181899,
+        "encoder_TF_alignment_capacity_lower_bound": 2.5323520867114955e-29,
+        "exact_negative_ELBO_current": 12147.00851370741,
+        "exact_negative_ELBO_decoder_coordinate_only": 12069.10012172252,
+        "exact_negative_ELBO_noise_coordinate_only": 3683.934419253117,
+        "exact_optimal_noise_given_current_encoder_decoder": 0.2601512653570842,
+        "measured_TF_MSE_after_optimal_decoder_given_q": 0.788412638053901,
+        "measured_TF_MSE_current": 0.7841724035088653,
+        "measured_TF_MSE_direct_masked_least_squares_bound": 0.5025373632532202,
+        "median_posterior_variance_to_exact_coordinate_optimum": 0.983139455367363,
+        "noise_optimum_to_current_ratio": 12.233496071867618,
+        "source_expression_sha256": "73597f5eaf3379bd4f2543ccef692f40bf5f6a687cbf95cdd7c18563ee994a30"
+      },
+      "masked": {
+        "checkpoint_sha256": "fa82d10eb1792d108bdb659b11044926ab94f078553a79a9d84b5c80c485c1d3",
+        "current_noise": 0.030000992119312286,
+        "encoder_TF_alignment_MSE_current": 0.7204084264660334,
+        "encoder_TF_alignment_capacity_lower_bound": 0.5423149384103593,
+        "exact_negative_ELBO_current": 9818.543252742786,
+        "exact_negative_ELBO_decoder_coordinate_only": 9791.266898830412,
+        "exact_negative_ELBO_noise_coordinate_only": 4353.966275511509,
+        "exact_optimal_noise_given_current_encoder_decoder": 0.26438919443983866,
+        "measured_TF_MSE_after_optimal_decoder_given_q": 1.167567737763326,
+        "measured_TF_MSE_current": 1.1698410641443806,
+        "measured_TF_MSE_direct_masked_least_squares_bound": 0.5025373632532202,
+        "median_posterior_variance_to_exact_coordinate_optimum": 0.9477586546097566,
+        "noise_optimum_to_current_ratio": 8.812681706937472,
+        "source_expression_sha256": "73597f5eaf3379bd4f2543ccef692f40bf5f6a687cbf95cdd7c18563ee994a30"
+      }
+    }
+  },
+  "scope": "normal-control reference only; no A/S/E; no altered checkpoint or new model fit"
+}

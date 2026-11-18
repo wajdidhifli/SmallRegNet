@@ -118,6 +118,41 @@ class ReferenceVAE(ReferenceAE):
         variance = self.observation_variance+self.prior_variance*weights.square().sum(dim=1)
         return self.decode(regulators), variance
 
+    def expected_reconstruction_mse(self, x):
+        """Exact E_q[mean((X-Decoder(z))^2)] for the linear decoder."""
+        mean, _ = self.encode(x)
+        weights = self.learned_weights()
+        latent_variance = self.posterior_logvar.exp() @ weights.square().T
+        return (x-self.decode(mean)).square().mean()+latent_variance.mean()
+
+    @torch.no_grad()
+    def profile_observation_variance(self, x):
+        """Exact conditional MLE of the shared noise, not an extra parameter."""
+        mse = self.expected_reconstruction_mse(x)
+        if not torch.isfinite(mse) or mse <= 0:
+            raise FloatingPointError('No positive finite conditional noise optimum')
+        self.log_observation_variance.copy_(mse.log())
+        return mse
+
+    def expected_objective(self, x, r, *, beta):
+        """Same ELBO as objective(), with exact integration instead of sampling.
+
+        Valid because decoder is linear and q is diagonal Gaussian. Does not
+        replace z with its mean: posterior variance contributes to expected NLL.
+        """
+        _inputs(x, r, *self.reference_prior.shape)
+        if not math.isfinite(beta) or beta < 0:
+            raise ValueError('Nonnegative finite KL weight required')
+        mean, logvar = self.encode(x)
+        weights = self.learned_weights()
+        mse = (x-self.decode(mean)).square().mean()+(self.posterior_logvar.exp()@weights.square().T).mean()
+        nll = .5*x.shape[1]*(mse/self.observation_variance
+                           +self.log_observation_variance+math.log(2*math.pi))
+        kl = .5*((logvar.exp()+(mean-r).square())/self.prior_variance
+                  -1+self.prior_variance.log()-logvar)
+        kl = kl.sum(dim=1).mean()
+        return {'loss': nll+beta*kl, 'nll': nll, 'kl': kl}
+
     def objective(self, x, r, *, beta):
         _inputs(x, r, *self.reference_prior.shape)
         if not math.isfinite(beta) or beta < 0:
@@ -177,10 +212,14 @@ def full_predictive_gene_scores(model, regulators, targets):
 
 
 def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,
-                  beta_schedule=None, alignment_weight=None, progress=None):
+                  beta_schedule=None, alignment_weight=None, progress=None,
+                  vae_estimator="sampled", noise_optimizer="adam"):
     """Small explicit CPU training helper; caller supplies reference data ONLY.
 
     No splitting, preprocessing, early stopping, tuning or experiment dispatch.
+    Defaults reproduce sampled-ELBO/Adam history. Optional analytic integration
+    and profiled noise optimize the same linear-Gaussian ELBO without new model
+    parameters. Log-variance remains a checkpoint parameter in both modes.
     VAE beta schedule is explicit and has one nonnegative value per step; AE
     alignment weight is explicit. RNG state and incoming train/eval mode restore.
     """
@@ -192,6 +231,10 @@ def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,
     if not math.isfinite(learning_rate) or learning_rate <= 0:
         raise ValueError('Positive learning rate required')
     vae = isinstance(model, ReferenceVAE)
+    if vae_estimator not in ('sampled', 'analytic') or noise_optimizer not in ('adam', 'profiled_mle'):
+        raise ValueError('Unknown ELBO estimator or noise optimizer')
+    if not vae and (vae_estimator != 'sampled' or noise_optimizer != 'adam'):
+        raise ValueError('VAE optimization options do not apply to the AE')
     if vae:
         if beta_schedule is None or alignment_weight is not None:
             raise ValueError('VAE requires beta schedule, not AE alignment weight')
@@ -201,25 +244,39 @@ def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,
     elif beta_schedule is not None or alignment_weight is None:
         raise ValueError('AE requires alignment weight, not beta schedule')
     incoming_mode, history = model.training, []
-    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+    profile_noise = vae and noise_optimizer == 'profiled_mle'
+    noise_requires_grad = model.log_observation_variance.requires_grad if vae else None
+    parameters = [p for name,p in model.named_parameters()
+                  if not (profile_noise and name == 'log_observation_variance')]
+    optimizer = torch.optim.Adam(parameters, lr=learning_rate)
     try:
         model.train()
+        if profile_noise:
+            model.log_observation_variance.requires_grad_(False)
+            model.profile_observation_variance(targets)
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
             for step in range(steps):
-                optimizer.zero_grad(set_to_none=True)
-                terms = (model.objective(targets, regulators, beta=float(schedule[step]))
-                         if vae else model.objective(targets, regulators, alignment_weight=alignment_weight))
+                model.zero_grad(set_to_none=True)
+                if vae:
+                    objective = model.expected_objective if vae_estimator == 'analytic' else model.objective
+                    terms = objective(targets, regulators, beta=float(schedule[step]))
+                else:
+                    terms = model.objective(targets, regulators, alignment_weight=alignment_weight)
                 if not torch.isfinite(terms['loss']):
                     raise FloatingPointError('Nonfinite reference objective')
                 terms['loss'].backward()
                 if any(p.grad is not None and not torch.isfinite(p.grad).all() for p in model.parameters()):
                     raise FloatingPointError('Nonfinite reference gradient')
                 optimizer.step()
+                if profile_noise:
+                    model.profile_observation_variance(targets)
                 history.append({name: float(value.detach()) for name, value in terms.items()})
                 if progress is not None:
                     progress(step+1, history[-1])
     finally:
+        if vae:
+            model.log_observation_variance.requires_grad_(noise_requires_grad)
         model.train(incoming_mode)
     return history
 

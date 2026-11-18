@@ -29,8 +29,10 @@ def main():
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--config', type=Path, default=ROOT/'configs/n35_pilot_candidate_v1.json')
     parser.add_argument('--preflight', type=Path, default=ROOT/'docs/wp1_v2/n35_preflight_v1.json')
-    parser.add_argument('--series', choices=['reference_v1', 'reference_v2', 'reference_free_diagnostic_v1'], default='reference_v1')
+    parser.add_argument('--series', choices=['reference_v1', 'reference_v2', 'reference_free_diagnostic_v1', 'reference_optimizer_diagnostic_v1'], default='reference_v1')
     parser.add_argument('--encoder-mode', choices=['masked', 'free'], help='Recorded source-only diagnostic override; does not change the adopted protocol')
+    parser.add_argument('--vae-estimator', choices=['sampled','analytic'])
+    parser.add_argument('--noise-optimizer', choices=['adam','profiled_mle'])
     args = parser.parse_args()
     if args.attempt < 1:
         parser.error('Attempt must be positive')
@@ -41,6 +43,11 @@ def main():
         if args.series != 'reference_free_diagnostic_v1':
             raise ValueError('Encoder overrides require a separate diagnostic output series')
         settings['encoder_mode'] = args.encoder_mode
+    if args.vae_estimator is not None or args.noise_optimizer is not None:
+        if args.series != 'reference_optimizer_diagnostic_v1':
+            raise ValueError('Optimization changes require a separate diagnostic series')
+        settings['vae_estimator'] = args.vae_estimator or 'sampled'
+        settings['noise_optimizer'] = args.noise_optimizer or 'adam'
     preflight = json.loads(args.preflight.read_text())
     if preflight['config_sha256'] != sha256(cfg_file):
         raise ValueError('Configuration differs from preflight; make a new version')
@@ -104,7 +111,8 @@ def main():
             history = fit_reference(model, x, r, steps=settings['steps'],
                 learning_rate=settings['learning_rate'], seed=settings['seed'],
                 beta_schedule=np.concatenate([np.linspace(0, 1, 200), np.ones(settings['steps']-200)]),
-                progress=progress)
+                progress=progress, vae_estimator=settings.get('vae_estimator','sampled'),
+                noise_optimizer=settings.get('noise_optimizer','adam'))
         model.eval()
         weights = model.learned_weights().detach().numpy()
         variance = float(model.observation_variance.detach())
