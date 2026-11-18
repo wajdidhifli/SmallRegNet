@@ -1,5 +1,11 @@
 # Source QA review before N35 comparisons
 
+**Subsequent PI decision:** Full predictive variance was explicitly selected.
+See `predictive_score_amendment_v1.md` for the implemented prospective change.
+The source-fit findings below remain unchanged; the alternatives and gate
+status below describe the review before that decision.
+
+
 2026-11-18. All measurements here use normal references; no tumor-adaptation
 fit, tumor silver-method ranking, normal-control A/E or tumor E evaluation was
 performed. All attempts/checkpoints are preserved. 53 project tests pass;

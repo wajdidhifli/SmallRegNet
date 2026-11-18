@@ -115,7 +115,7 @@ def test_invalid_variance_and_prior_conventions_are_rejected():
     with pytest.raises(ValueError):
         ReferenceVAE(m.reference_prior, prior_std=0., observation_std=1.)
     with pytest.raises(ValueError):
-        gene_residual_scores(m, r, x, variance=torch.ones(3))
+        gene_residual_scores(m, r, x, variance=torch.ones(2))
     with pytest.raises(ValueError):
         m.objective(x, r, beta=-1.)
     with pytest.raises(ValueError):
@@ -150,3 +150,39 @@ def test_conditional_predictive_moments_include_latent_and_observation_variance(
     torch.testing.assert_close(mean,distribution.mean)
     torch.testing.assert_close(variance.expand_as(mean),distribution.variance)
     assert (variance > m.observation_variance).all()
+
+
+def test_full_predictive_score_matches_marginal_distribution_and_freezes_reference():
+    from smallregnet.reference_models import full_predictive_gene_scores
+    m, x, r = fixture()
+    before = {k:v.clone() for k,v in m.state_dict().items()}
+    mean, variance = m.conditional_predictive_moments(r)
+    expected = ((x-mean)**2).mean(0)/variance
+    actual = full_predictive_gene_scores(m,r,x)
+    torch.testing.assert_close(actual,expected)
+    assert not actual.requires_grad
+    # Targets enter residuals only: changing them cannot change prediction moments.
+    mean2, variance2 = m.conditional_predictive_moments(r)
+    torch.testing.assert_close(mean2,mean)
+    torch.testing.assert_close(variance2,variance)
+    for key,value in m.state_dict().items():
+        torch.testing.assert_close(value,before[key],rtol=0,atol=0)
+
+
+def test_matched_ae_vae_scoring_accepts_shared_predictive_variance_vector():
+    m,x,r = fixture()
+    ae = ReferenceAE(m.reference_prior)
+    _,variance = m.conditional_predictive_moments(r)
+    torch.testing.assert_close(gene_residual_scores(ae,r,x,variance=variance),
+                               gene_residual_scores(m,r,x,variance=variance))
+    with pytest.raises(ValueError):
+        gene_residual_scores(m,r,x,variance=torch.ones((1,3)))
+
+
+def test_adaptation_default_uses_full_predictive_variance():
+    from smallregnet.reference_models import full_predictive_gene_scores
+    m,x,r = fixture()
+    result = adapt_with_reference_scores(m,r,x,anchor_prior=m.reference_prior.numpy(),
+        z_threshold=100.,strength_scale=.1,allow_new_edges=True)
+    np.testing.assert_allclose(result['scores'],full_predictive_gene_scores(m,r,x).numpy())
+    np.testing.assert_array_equal(result['weights'],m.reference_prior.numpy())

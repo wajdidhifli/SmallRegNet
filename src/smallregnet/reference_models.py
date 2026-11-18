@@ -140,18 +140,19 @@ class ReferenceVAE(ReferenceAE):
 
 @torch.no_grad()
 def gene_residual_scores(model, regulators, targets, *, variance, path='measured'):
-    """Same scoring function for AE/VAE; caller specifies a frozen noise scale.
+    """Same scoring function for AE/VAE; caller specifies a frozen reference scale.
 
-    For VAE use its reference-trained observation_variance. For an isolated
-    AE/VAE scoring-path comparison pass the same reference-only scale to both.
+    Primary VAE scoring uses full_predictive_gene_scores below. For a controlled
+    AE/VAE path comparison pass the same reference-only scalar/vector to both.
+    Explicit scalar observation variance retains the historical thesis statistic.
     This function never updates weights/noise and returns one score per target.
     Inferred-path scoring is an explicit ablation, not held-out prediction when
     the target being scored also enters the encoder.
     """
     _inputs(targets, regulators, *model.reference_prior.shape)
     scale = torch.as_tensor(variance, dtype=targets.dtype, device=targets.device)
-    if scale.numel() != 1 or not torch.isfinite(scale).all() or (scale <= 0).any():
-        raise ValueError('One positive finite reference observation variance required')
+    if (scale.ndim != 0 and scale.shape != (targets.shape[1],)) or not torch.isfinite(scale).all() or (scale <= 0).any():
+        raise ValueError('Positive finite scalar or target-aligned variance vector required')
     if path == 'measured':
         latent = regulators
     elif path == 'inferred':
@@ -160,6 +161,19 @@ def gene_residual_scores(model, regulators, targets, *, variance, path='measured
     else:
         raise ValueError('Scoring path must be measured or inferred')
     return (targets-model.decode(latent)).square().mean(dim=0)/scale
+
+
+@torch.no_grad()
+def full_predictive_gene_scores(model, regulators, targets):
+    """PI-approved marginal predictive-variance score, conditioning only on R.
+
+    Variance = sigma_obs^2 + prior_std^2 * sum_TF(masked_decoder_weight^2).
+    No posterior inferred from tested targets enters the mean or denominator.
+    This is a normalized residual statistic, not a calibrated hypothesis test.
+    """
+    _inputs(targets, regulators, *model.reference_prior.shape)
+    _, variance = model.conditional_predictive_moments(regulators)
+    return gene_residual_scores(model, regulators, targets, variance=variance)
 
 
 def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,
@@ -211,13 +225,15 @@ def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,
 
 
 def adapt_with_reference_scores(model, regulators, targets, *, anchor_prior,
-                                variance, z_threshold, strength_scale,
+                                variance=None, z_threshold, strength_scale,
                                 allow_new_edges, adaptive_gamma=0., epsilon=1e-8):
     """Connect frozen reference scoring to the existing L2 adapter.
 
     Explicit anchor_prior distinguishes untouched inferred weights from the
     trained reference decoder. Never silently replace one by the other.
     The score-to-anchor rule is thesis Eq.19. All model parameters stay frozen.
+    Default scoring uses full predictive variance. An explicit variance requests
+    a named historical/common-scale ablation; the primary runner does not use it.
     """
     import numpy as np
     from .adaptation import anchored_l2, select_genes
@@ -227,7 +243,8 @@ def adapt_with_reference_scores(model, regulators, targets, *, anchor_prior,
     source = model.reference_prior
     r = torch.as_tensor(regulators, dtype=source.dtype, device=source.device)
     x = torch.as_tensor(targets, dtype=source.dtype, device=source.device)
-    scores = gene_residual_scores(model, r, x, variance=variance).cpu().numpy()
+    scores = (full_predictive_gene_scores(model, r, x) if variance is None
+              else gene_residual_scores(model, r, x, variance=variance)).cpu().numpy()
     chosen = select_genes(scores, z_threshold=z_threshold)
     mu = strength_scale/(np.log1p(scores)+epsilon)
     after = anchored_l2(r.cpu().numpy(), x.cpu().numpy(), anchor_prior, chosen,

@@ -1,7 +1,7 @@
 """Fixed-preset internal controls; no silver labels or held-out patients accepted."""
 import numpy as np
 import torch
-from .reference_models import gene_residual_scores
+from .reference_models import full_predictive_gene_scores
 from .adaptation import anchored_l2, select_genes
 
 
@@ -13,9 +13,10 @@ def internal_controls(model, regulators, targets, prior, *, z_threshold,
     source = model.reference_prior
     rt = torch.as_tensor(r, dtype=source.dtype, device=source.device)
     xt = torch.as_tensor(x, dtype=source.dtype, device=source.device)
-    variance = float(model.observation_variance.detach())
-    vae_scores = gene_residual_scores(model, rt, xt, variance=variance).cpu().numpy()
-    simple_scores = ((x-r@w0.T)**2).mean(axis=0)/variance
+    vae_scores = full_predictive_gene_scores(model, rt, xt).cpu().numpy()
+    # VAE-free control: raw prior MSE in frozen source-standardized gene units.
+    # Do not give it the trained VAE's decoder/observation/predictive variances.
+    simple_scores = ((x-r@w0.T)**2).mean(axis=0)
     results = {'PRIOR': {'weights': w0.copy()}}
     for name, scores, selected in [
             ('SMALLREGNET', vae_scores, select_genes(vae_scores, z_threshold=z_threshold)),

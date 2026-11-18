@@ -1,0 +1,11 @@
+{
+  "status": "PI_approved",
+  "scope": "gene_score_definition_only",
+  "choice": "full_predictive_variance",
+  "source": "Explicit user reply to the scoring-definition question in this chat",
+  "verbatim": "Full predictive variance (recommended; includes TF-prior uncertainty)",
+  "comparative_runs_authorized": false,
+  "definition": "S_i = mean_samples[(X_i - Decoder(R)_i)^2] / (sigma_obs_squared + prior_std_squared * sum_TFs W_ir_squared)",
+  "training_recipe_changed": false,
+  "interpretation": "model-implied marginal-variance normalized residual; not a calibrated gene test or edge posterior"
+}

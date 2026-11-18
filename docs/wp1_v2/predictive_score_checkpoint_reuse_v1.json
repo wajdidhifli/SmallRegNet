@@ -1,0 +1,30 @@
+{
+  "pilot_config_sha256": "40b332f019b4e3fa58ab5fac4a73e27f913cb621592dcb8447f4a801ce58370c",
+  "records": {
+    "BRCA/main": {
+      "checkpoint": "outputs/reference_v2/BRCA/main/attempt_01/model.pt",
+      "node_manifest_sha256": "359c0200f38f4866d40774f6c7708e9a5411223e7aee1f74407bb4a1fcdfd39b",
+      "sha256": "ecb1d99f9b54867df802f46aba6bf9a237341f073aafff8df935c8d561fccdcb",
+      "training_config_sha256": "fe420d91af5bba9552f537153597144d68a9a0934677375d26643f9607bc16d3"
+    },
+    "BRCA/normal_control": {
+      "checkpoint": "outputs/reference_v2/BRCA/normal_control/attempt_01/model.pt",
+      "node_manifest_sha256": "b7627b702d518e26dcd94e70d794e898e73a62f5e8d85aa104c7e169edb820ec",
+      "sha256": "a38874ef332ac01a3b330b7ef0c4cb0061289bd4e26f42cc97fbddf244bc8d28",
+      "training_config_sha256": "fe420d91af5bba9552f537153597144d68a9a0934677375d26643f9607bc16d3"
+    },
+    "LUAD/main": {
+      "checkpoint": "outputs/reference_v2/LUAD/main/attempt_01/model.pt",
+      "node_manifest_sha256": "97c128a8b8f4b5f7a24581acc492212d325d4c91e6673fa30037eaed4843df5f",
+      "sha256": "f7362fca952b86dc96a2f98cbc71e34d7932093d8bfd586142f5b457f4c60d6f",
+      "training_config_sha256": "fe420d91af5bba9552f537153597144d68a9a0934677375d26643f9607bc16d3"
+    },
+    "LUAD/normal_control": {
+      "checkpoint": "outputs/reference_v2/LUAD/normal_control/attempt_01/model.pt",
+      "node_manifest_sha256": "c45bb124be00b70634d1a90411e0e073bb3ee04c7968fb3486a929c3e6ba384d",
+      "sha256": "fa82d10eb1792d108bdb659b11044926ab94f078553a79a9d84b5c80c485c1d3",
+      "training_config_sha256": "fe420d91af5bba9552f537153597144d68a9a0934677375d26643f9607bc16d3"
+    }
+  },
+  "training_recipe_unchanged": true
+}

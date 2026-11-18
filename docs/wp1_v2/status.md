@@ -2,8 +2,9 @@
 
 All10 core WP1 networks are complete. Source-only VAE fits and the bounded
 encoder diagnostic are now complete; no tumor adaptation or method evaluation
-has run. The suite passes53 tests. A scientific gene-score choice is pending
-PI review; see `source_qa_review_v1.md`. No training job remains running.
+has run. The suite now passes58 tests. The PI-approved full predictive-variance gene
+score is implemented; see `predictive_score_amendment_v1.md`. The source
+mean-reconstruction caveat and remaining comparative-protocol review persist. No training job remains running.
 Earlier dated implementation records below are retained as history.
 
 

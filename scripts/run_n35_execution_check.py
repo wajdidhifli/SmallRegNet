@@ -37,6 +37,19 @@ def require_approval(path, config_path):
     return approval
 
 
+def verify_reference_recipe(config, started, node_digest, root):
+    """A scoring-only amendment can reuse identical frozen training checkpoints."""
+    record = config['reference_checkpoint_training_config']
+    source_config = root/record['path']
+    if sha256(source_config) != record['sha256']:
+        raise ValueError('Changed checkpoint training configuration')
+    recipe = json.loads(source_config.read_text())['reference_training']
+    if (config['reference_training'] != recipe or started['settings'] != recipe
+            or started['config_sha256'] != record['sha256']
+            or started['node_manifest_sha256'] != node_digest):
+        raise ValueError('Reference checkpoint does not match the frozen training recipe/nodes')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--tissue', required=True, choices=['BRCA','LUAD'])
@@ -44,9 +57,11 @@ def main():
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--approval', type=Path)
     args = parser.parse_args()
-    config_file = ROOT/'configs/n35_pilot_candidate_v2.json'
+    config_file = ROOT/'configs/n35_pilot_candidate_v3.json'
     require_approval(args.approval, config_file)
     cfg = json.loads(config_file.read_text())
+    if cfg['adaptation']['gene_score'] != 'full_predictive_variance':
+        raise ValueError('Runner requires the approved predictive-variance scoring contract')
     inference, _ = verify_snapshot()
     plan_file = ROOT/'docs/wp1_v2/n35_target_only_plan_v1.json'
     import hashlib
@@ -76,10 +91,7 @@ def main():
         if sha256(reference/name) != digest:
             raise ValueError('Changed reference checkpoint artifact')
     started = json.loads((reference/'started.json').read_text())
-    if (started['settings'] != cfg['reference_training']
-            or started['config_sha256'] != sha256(config_file)
-            or started['node_manifest_sha256'] != sha256(nodes_file)):
-        raise ValueError('Reference checkpoint does not match proposed protocol/nodes')
+    verify_reference_recipe(cfg, started, sha256(nodes_file), ROOT)
     prior = project_nodes(pd.read_csv(ROOT/nodes['source_prior'], index_col=0), nodes)
     expression = pd.read_csv(inputs/'expression.csv', index_col=0)
     r = expression.loc[nodes['regulators']].T.to_numpy()
