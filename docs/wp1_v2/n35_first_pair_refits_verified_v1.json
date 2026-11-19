@@ -1,0 +1,21 @@
+{
+  "completed_jobs": 2,
+  "planned_N35_jobs": 22,
+  "records": {
+    "BRCA": {
+      "all_six_methods_verified": true,
+      "metrics_computed": false,
+      "minutes": 38.29639816666798,
+      "output": "outputs/n35_refits_v1/BRCA/main/seed1001/attempt_01",
+      "success_sha256": "4489c55b2cea6625e1014de385b52ea868bce49a05a3eee7d719e0621a347bed"
+    },
+    "LUAD": {
+      "all_six_methods_verified": true,
+      "metrics_computed": false,
+      "minutes": 37.808938542365404,
+      "output": "outputs/n35_refits_v1/LUAD/main/seed1001/attempt_01",
+      "success_sha256": "d09ab3453b06e107620fb2434b018a037997748adeafcd8635b6f94733807651"
+    }
+  },
+  "remaining_jobs": 20
+}

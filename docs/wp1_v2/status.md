@@ -1,3 +1,13 @@
+# Current study status — first-pair refits verified
+
+Both main seed1001,N35 jobs now have all six method networks, verified hashes,
+finite values and matching node orders. BRCA refit38.3 minutes; LUAD37.8 minutes.
+No silver/E independent evaluation has run. The fixed N35 plan has22 unique
+jobs:2 completed,20 remaining (18 main draws and2 normal controls).
+The sequential resumable driver is scripts/run_remaining_n35.py; its dry run
+recognizes both completed jobs and launches nothing.70 tests pass. See
+../REMAINING_N35.md. Earlier progress records below are historical.
+
 # Current study status — first-pair tuning verified
 
 BRCA and LUAD main seed1001,N35 A-only tuning are complete. All54 native

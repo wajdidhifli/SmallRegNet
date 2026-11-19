@@ -61,30 +61,41 @@ def main():
     parser.add_argument('--tissue', required=True, choices=['BRCA','LUAD'])
     parser.add_argument('--study', default='main', choices=['main','normal_control'])
     parser.add_argument('--attempt', type=int, default=1)
+    parser.add_argument('--seed',type=int,choices=range(1001,1011),default=1001)
     parser.add_argument('--approval', type=Path)
     parser.add_argument('--tuned-selection',type=Path,help='Completed seed1001 tuning attempt directory; refit selected settings on all35 patients')
     parser.add_argument('--controls-only',action='store_true',help='Bounded four-internal-method execution smoke; no external fits or evaluation')
     args = parser.parse_args()
     config_file = ROOT/'configs/n35_pilot_candidate_v4.json'
     scope='N35_A_refit' if args.tuned_selection is not None else ('N35_internal_controls_smoke' if args.controls_only else 'N35_first_draw_execution_check')
-    require_approval(args.approval, config_file,scope)
+    authorization=require_approval(args.approval, config_file,scope)
+    if args.seed not in authorization.get('allowed_seeds',[1001]):
+        raise ValueError('Requested draw outside this execution authorization')
     selected=None
     if args.tuned_selection is not None:
         from smallregnet.refitting import verified_selection
-        selected=verified_selection(args.tuned_selection,config_file,args.tissue,args.study)
+        selected=verified_selection(args.tuned_selection,config_file,args.tissue,args.study,args.seed)
     cfg = json.loads(config_file.read_text())
+    if args.study=='normal_control' and args.seed!=1001:
+        raise ValueError('N35 controls reuse seed1001; other seeds have identical donors')
+    if args.tuned_selection is None and args.seed!=1001:
+        raise ValueError('Non-first draws require verified tuning selections')
     if cfg['adaptation']['gene_score'] != 'full_predictive_variance':
         raise ValueError('Runner requires the approved predictive-variance scoring contract')
-    inference, _ = verify_snapshot()
-    plan_file = ROOT/'docs/wp1_v2/n35_target_only_plan_v1.json'
+    inference, frozen = verify_snapshot()
+    plan_file=ROOT/('docs/wp1_v2/n35_target_only_plan_v1.json' if args.seed==1001 else f'docs/wp1_v2/n35_target_only_plan_seed{args.seed}_v1.json')
     import hashlib
     committed_plan = subprocess.check_output(['git','show','HEAD:docs/wp1_v2/n35_target_only_plan_v1.json'],cwd=ROOT)
-    if hashlib.sha256(committed_plan).hexdigest() != sha256(plan_file):
+    if args.seed==1001 and hashlib.sha256(committed_plan).hexdigest() != sha256(plan_file):
         raise ValueError('Target-only plan must be committed and unchanged')
     plan = json.loads(plan_file.read_text())
     if plan['inference_config_sha256'] != sha256(ROOT/'configs/wp1_v2.json'):
         raise ValueError('Target-only inference configuration changed')
     job = next(j for j in plan['jobs'] if (j['tissue'],j['study']) == (args.tissue,args.study))
+    expected=ROOT/'manifests/wp1_v2'/args.tissue/('draws' if args.study=='main' else 'normal_draws')/f'N35_seed{args.seed}.csv'
+    if (job['seed']!=args.seed or job['N']!=35 or (ROOT/job['manifest']).resolve()!=expected.resolve()
+            or sha256(expected)!=frozen['files'][str(expected.relative_to(ROOT))]):
+        raise ValueError('Target job does not match the frozen requested draw')
     inputs = ROOT/job['inputs']
     for name, digest in job['input_hashes'].items():
         if sha256(inputs/name) != digest:
@@ -114,6 +125,8 @@ def main():
         raise ValueError('Wrong registered reference recipe or nodes')
     prior = project_nodes(pd.read_csv(ROOT/nodes['source_prior'], index_col=0), nodes)
     expression = pd.read_csv(inputs/'expression.csv', index_col=0)
+    if expression.columns.tolist()!=pd.read_csv(expected).sample_id.tolist():
+        raise ValueError('Target expression sample order differs from requested draw')
     r = expression.loc[nodes['regulators']].T.to_numpy()
     x = expression.loc[nodes['targets']].T.to_numpy()
     model_settings = cfg['reference_training']
@@ -128,14 +141,14 @@ def main():
         raise ValueError('Positive attempt required')
     series='n35_refits_v1' if selected is not None else ('n35_controls_smoke_v1' if args.controls_only else 'n35_execution_v1')
     dest=ROOT/'outputs'/series/args.tissue/args.study
-    if selected is not None:dest=dest/'seed1001'
+    if selected is not None:dest=dest/f'seed{args.seed}'
     dest=dest/f'attempt_{args.attempt:02d}'
     dest.mkdir(parents=True, exist_ok=False)
     json_once(dest/'started.json', {'scope':'controls_smoke_only' if args.controls_only else 'first_draw_execution_only_no_silver_or_E_evaluation',
         'config_sha256': sha256(config_file), 'approval_sha256': sha256(args.approval),
         'reference_checkpoint_sha256': sha256(reference/'model.pt'), 'target_job': job,
         'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        'seed':1001, 'N':35, 'tuning_selection_sha256':sha256(args.tuned_selection/'selection.json') if selected is not None else None})
+        'seed':args.seed, 'N':35, 'tuning_selection_sha256':sha256(args.tuned_selection/'selection.json') if selected is not None else None})
     start = time.monotonic()
     try:
         with (dest/'execution.log').open('x', buffering=1) as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):

@@ -1,0 +1,20 @@
+{
+  "authority": "PI instruction to proceed and finish the paper under the stated fixed N35 paired-draw and normal-control roadmap",
+  "config_sha256": "ff224e4aaaa56d3a455d4686d6546d41e970f8b1a14e6d633add74a93484ccd1",
+  "limits": "Frozen main N35 seeds1001\u20131010 separately for BRCA/LUAD; one unique N35 normal-control draw per tissue, seed1001. Verified A-only selected settings. No silver/E evaluation, extra grids or confirmatory claims.",
+  "reference_checkpoint_index_sha256": "adc212363517da619aadaf4e5122d536f2c53e94f139a75b133f7eef08bb7897",
+  "scope": "N35_A_refit",
+  "status": "PI_approved",
+  "allowed_seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ]
+}
