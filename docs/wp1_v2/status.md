@@ -1,3 +1,13 @@
+# Current study status — first-pair tuning verified
+
+BRCA and LUAD main seed1001,N35 A-only tuning are complete. All54 native
+fit directories and both selection hashes were verified. No silver/E
+independent outcome has been evaluated. Selected-setting all35-patient refit
+support is implemented and tested (67 tests pass). The terminal refit command
+also runs target-only pyHLicorn; these refits have not been launched by Codex.
+See first_pair_tuning_verified_v1.json and ../OFFICE_N35_TUNING.md.
+Earlier progress records below are historical.
+
 # Current study status — 2026-11-19
 
 Real N35 seed1001 internal executions completed for breast and lung: PRIOR,

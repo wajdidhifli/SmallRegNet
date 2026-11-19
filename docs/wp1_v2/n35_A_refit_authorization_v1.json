@@ -1,0 +1,8 @@
+{
+  "authority": "Existing PI instruction to proceed with the N35 study and finish the paper, following successful A-only tuning",
+  "config_sha256": "ff224e4aaaa56d3a455d4686d6546d41e970f8b1a14e6d633add74a93484ccd1",
+  "limits": "Seed1001 refits on the same35 A patients using verified selected settings, plus mandatory frozen target-only inference. No S/E evaluation or setting changes.",
+  "reference_checkpoint_index_sha256": "adc212363517da619aadaf4e5122d536f2c53e94f139a75b133f7eef08bb7897",
+  "scope": "N35_A_refit",
+  "status": "PI_approved"
+}

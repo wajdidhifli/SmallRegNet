@@ -62,10 +62,16 @@ def main():
     parser.add_argument('--study', default='main', choices=['main','normal_control'])
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--approval', type=Path)
+    parser.add_argument('--tuned-selection',type=Path,help='Completed seed1001 tuning attempt directory; refit selected settings on all35 patients')
     parser.add_argument('--controls-only',action='store_true',help='Bounded four-internal-method execution smoke; no external fits or evaluation')
     args = parser.parse_args()
     config_file = ROOT/'configs/n35_pilot_candidate_v4.json'
-    require_approval(args.approval, config_file, 'N35_internal_controls_smoke' if args.controls_only else 'N35_first_draw_execution_check')
+    scope='N35_A_refit' if args.tuned_selection is not None else ('N35_internal_controls_smoke' if args.controls_only else 'N35_first_draw_execution_check')
+    require_approval(args.approval, config_file,scope)
+    selected=None
+    if args.tuned_selection is not None:
+        from smallregnet.refitting import verified_selection
+        selected=verified_selection(args.tuned_selection,config_file,args.tissue,args.study)
     cfg = json.loads(config_file.read_text())
     if cfg['adaptation']['gene_score'] != 'full_predictive_variance':
         raise ValueError('Runner requires the approved predictive-variance scoring contract')
@@ -98,6 +104,12 @@ def main():
         if sha256(reference/name) != digest:
             raise ValueError('Changed reference checkpoint artifact')
     started = json.loads((reference/'started.json').read_text())
+    if selected is not None:
+        tuning_meta=json.loads((args.tuned_selection/'started.json').read_text())
+        if (tuning_meta['reference_checkpoint_sha256']!=sha256(reference/'model.pt')
+                or tuning_meta['job']['input_hashes']!=job['input_hashes']
+                or tuning_meta['job']['manifest_sha256']!=job['manifest_sha256']):
+            raise ValueError('Tuning and refit reference/draw inputs differ')
     if started['settings'] != cfg['reference_training'] or started['node_manifest_sha256'] != sha256(nodes_file):
         raise ValueError('Wrong registered reference recipe or nodes')
     prior = project_nodes(pd.read_csv(ROOT/nodes['source_prior'], index_col=0), nodes)
@@ -114,20 +126,27 @@ def main():
     torch.set_num_threads(model_settings['torch_threads'])
     if args.attempt < 1:
         raise ValueError('Positive attempt required')
-    dest = ROOT/'outputs'/('n35_controls_smoke_v1' if args.controls_only else 'n35_execution_v1')/args.tissue/args.study/f'attempt_{args.attempt:02d}'
+    series='n35_refits_v1' if selected is not None else ('n35_controls_smoke_v1' if args.controls_only else 'n35_execution_v1')
+    dest=ROOT/'outputs'/series/args.tissue/args.study
+    if selected is not None:dest=dest/'seed1001'
+    dest=dest/f'attempt_{args.attempt:02d}'
     dest.mkdir(parents=True, exist_ok=False)
     json_once(dest/'started.json', {'scope':'controls_smoke_only' if args.controls_only else 'first_draw_execution_only_no_silver_or_E_evaluation',
         'config_sha256': sha256(config_file), 'approval_sha256': sha256(args.approval),
         'reference_checkpoint_sha256': sha256(reference/'model.pt'), 'target_job': job,
         'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        'seed':1001, 'N':35})
+        'seed':1001, 'N':35, 'tuning_selection_sha256':sha256(args.tuned_selection/'selection.json') if selected is not None else None})
     start = time.monotonic()
     try:
         with (dest/'execution.log').open('x', buffering=1) as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
             settings = cfg['adaptation']
-            results = internal_controls(model, r, x, prior.to_numpy(), z_threshold=settings['z_threshold'],
-                strength_scale=settings['fixed_preset_strength_scale'], adaptive_gamma=settings['adaptive_gamma'],
-                allow_new_edges=settings['allow_new_edges'], epsilon=settings['epsilon'])
+            if selected is None:
+                results=internal_controls(model,r,x,prior.to_numpy(),z_threshold=settings['z_threshold'],
+                    strength_scale=settings['fixed_preset_strength_scale'],adaptive_gamma=settings['adaptive_gamma'],
+                    allow_new_edges=settings['allow_new_edges'],epsilon=settings['epsilon'])
+            else:
+                from smallregnet.refitting import selected_controls
+                results=selected_controls(model,r,x,prior.to_numpy(),cfg,selected)
             for name, result in results.items():
                 pd.DataFrame(result['weights'], index=prior.index, columns=prior.columns).to_csv(dest/f'{name}.csv')
                 if name != 'PRIOR':
@@ -138,13 +157,16 @@ def main():
                     'methods_completed':list(results),'external_methods_not_run':['NETREX2018','HLICORN_TARGET_ONLY'],
                     'output_hashes':{str(p.relative_to(dest)):sha256(p) for p in dest.rglob('*') if p.is_file()}})
                 return
+            print('Internal refits complete; starting selected NetREX fit.',file=sys.__stdout__,flush=True)
             external = cfg['netrex']
             native = fit_candidate(pd.DataFrame(x.T,index=prior.index,columns=expression.columns),
                 prior.abs().gt(nodes['support_tolerance']).astype(float),
                 upstream_path=ROOT/external['source'], workdir=dest/'netrex_native',
-                retention=external['fixed_preset_retention'], total_edge_ratio=external['fixed_preset_total_edge_ratio'],
+                retention=selected['netrex_setting'][0] if selected is not None else external['fixed_preset_retention'],
+                total_edge_ratio=selected['netrex_setting'][1] if selected is not None else external['fixed_preset_total_edge_ratio'],
                 iterations=external['iterations'], seed=external['seed'])
             pd.DataFrame(native['scores'], index=prior.index,columns=prior.columns).to_csv(dest/'NETREX2018.csv')
+            print('NetREX refit complete; starting full target-only pyHLicorn. See target_only_native/cli.log.',file=sys.__stdout__,flush=True)
             params = inference['pyhlicorn']
             raw = dest/'target_only_native'; raw.mkdir()
             executable = shutil.which('pyhlicorn')

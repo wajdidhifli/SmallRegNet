@@ -1,0 +1,32 @@
+{
+  "BRCA": {
+    "adapter_strengths": {
+      "SIMPLE_RESIDUAL_SELECT": 0.001,
+      "SMALLREGNET": 0.001,
+      "UNGATED_ADAPTER": 0.001
+    },
+    "independent_evaluation": false,
+    "native_fits_verified": 27,
+    "native_seconds": 4551.3082146681845,
+    "netrex_setting": [
+      0.6,
+      1.5
+    ],
+    "selection_sha256": "65c36f49d3afa6e174241224c15160538b980aebee9f925eb227e70addf5cab2"
+  },
+  "LUAD": {
+    "adapter_strengths": {
+      "SIMPLE_RESIDUAL_SELECT": 0.0001,
+      "SMALLREGNET": 0.001,
+      "UNGATED_ADAPTER": 0.0001
+    },
+    "independent_evaluation": false,
+    "native_fits_verified": 27,
+    "native_seconds": 1949.4109937506728,
+    "netrex_setting": [
+      0.9,
+      1.5
+    ],
+    "selection_sha256": "4b7c40ecee360b6407e2375ae36b4e03ef7e7040a9eca0749b35eccd015cf66c"
+  }
+}
