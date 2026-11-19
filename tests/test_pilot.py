@@ -73,3 +73,16 @@ def test_scoring_amendment_reuses_only_identical_frozen_training_recipe(tmp_path
     config['reference_training']['encoder_mode'] = 'free'
     with pytest.raises(ValueError,match='recipe'):
         verify_reference_recipe(config,started,'nodes',tmp_path)
+
+
+def test_smoke_authorization_cannot_launch_native_tuning(tmp_path):
+    import json,sys
+    from smallregnet.provenance import sha256
+    root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'scripts'))
+    from run_n35_execution_check import require_approval
+    cfg=tmp_path/'config.json';cfg.write_text('{}')
+    approval=tmp_path/'approval.json'
+    approval.write_text(json.dumps({'status':'PI_approved','scope':'N35_internal_controls_smoke','config_sha256':sha256(cfg)}))
+    require_approval(approval,cfg,'N35_internal_controls_smoke')
+    with pytest.raises(ValueError,match='Approval'):
+        require_approval(approval,cfg,'N35_A_only_tuning')

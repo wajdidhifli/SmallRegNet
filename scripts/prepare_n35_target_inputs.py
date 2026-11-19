@@ -1,4 +1,5 @@
 """Prepare frozen first-draw target-only inputs; never launch pyHLicorn."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -13,6 +14,9 @@ from run_wp1_inference import verify_snapshot
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--seed',type=int,choices=range(1001,1011),default=1001)
+    args=parser.parse_args()
     cfg, frozen = verify_snapshot()
     preflight_path = ROOT/'docs/wp1_v2/n35_preflight_v2.json'
     preflight = json.loads(preflight_path.read_text())
@@ -23,9 +27,11 @@ def main():
             raise ValueError('Changed expression cache')
         with np.load(cache) as data:
             for study in ['main', 'normal_control']:
+                if args.seed!=1001 and study=='normal_control':
+                    continue  # Identical N35 control donors: reuse seed1001, no duplicate files/fits.
                 control = study == 'normal_control'
                 base = ROOT/'manifests/wp1_v2'/tissue
-                draw = base/('normal_draws' if control else 'draws')/'N35_seed1001.csv'
+                draw = base/('normal_draws' if control else 'draws')/f'N35_seed{args.seed}.csv'
                 features_file = base/f'features_{study}.csv'
                 for path in [draw, features_file]:
                     if sha256(path) != frozen['files'][str(path.relative_to(ROOT))]:
@@ -44,24 +50,24 @@ def main():
                 features = pd.read_csv(features_file)
                 expression = source_standardized_input(data['log2_tpm1'], data['genes'], data['samples'], features, manifest)
                 discrete = centered_discretization(expression, cfg['pyhlicorn']['sigma'])
-                destination = ROOT/'data/processed/adaptation_v1'/tissue/study/'target_only_N35_seed1001'
+                destination = ROOT/'data/processed/adaptation_v1'/tissue/study/f'target_only_N35_seed{args.seed}'
                 targets = features.loc[features.role == 'target', 'gene_id'].tolist()
                 regulators = features.loc[features.role == 'TF', 'gene_id'].tolist()
                 write_once(destination/'expression.csv', expression.to_csv(lineterminator='\n'))
                 write_once(destination/'discrete.csv', discrete.to_csv(lineterminator='\n'))
                 write_once(destination/'targets.txt', '\n'.join(targets)+'\n')
                 write_once(destination/'tfs.txt', '\n'.join(regulators)+'\n')
-                jobs.append({'tissue': tissue, 'study': study, 'N': 35, 'seed': 1001,
+                jobs.append({'tissue': tissue, 'study': study, 'N': 35, 'seed': args.seed,
                              'manifest': str(draw.relative_to(ROOT)), 'manifest_sha256': sha256(draw),
                              'features': str(features_file.relative_to(ROOT)), 'features_sha256': sha256(features_file),
                              'inputs': str(destination.relative_to(ROOT)),
                              'input_hashes': {p.name: sha256(p) for p in sorted(destination.iterdir())},
                              'full_inference_targets': len(targets), 'full_inference_TFs': len(regulators),
                              'projection': 'Infer on full frozen WP1 universe, then project to adaptation_v1 nodes'})
-    json_once(ROOT/'docs/wp1_v2/n35_target_only_plan_v1.json', {
+    json_once(ROOT/('docs/wp1_v2/n35_target_only_plan_v1.json' if args.seed==1001 else f'docs/wp1_v2/n35_target_only_plan_seed{args.seed}_v1.json'), {
         'status': 'inputs_prepared_not_authorization_to_launch', 'preflight_sha256': sha256(preflight_path),
         'inference_config_sha256': sha256(ROOT/'configs/wp1_v2.json'), 'jobs': jobs})
-    print('Prepared four first-draw target-only input sets; no inference launched.')
+    print(f'Prepared {len(jobs)} target-only input sets for seed{args.seed}; no inference launched.')
 
 
 if __name__ == '__main__':

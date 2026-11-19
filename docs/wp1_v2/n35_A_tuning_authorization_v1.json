@@ -1,0 +1,9 @@
+{
+  "authority": "Explicit instruction to proceed with shared tuning and finish the paper following the stated corrected-reference/N35 roadmap",
+  "config_sha256": "ff224e4aaaa56d3a455d4686d6546d41e970f8b1a14e6d633add74a93484ccd1",
+  "limits": "Frozen N35 manifests, fixed 9-setting grids and A-only masked-gene selection. No silver/E evaluation, confirmatory claims or extra sweeps. Normal controls reuse seed1001.",
+  "reference_checkpoint_index_sha256": "adc212363517da619aadaf4e5122d536f2c53e94f139a75b133f7eef08bb7897",
+  "scope": "N35_A_only_tuning",
+  "status": "PI_approved",
+  "verbatim_instruction": "go ahead let's finish this paper"
+}

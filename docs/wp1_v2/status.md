@@ -1,3 +1,16 @@
+# Current study status — 2026-11-19
+
+Real N35 seed1001 internal executions completed for breast and lung: PRIOR,
+SMALLREGNET, SIMPLE_RESIDUAL_SELECT and UNGATED_ADAPTER. Raw outputs are
+preserved. This is a bounded execution check, not a completed comparison.
+NetREX/target-only external runs and independent silver/E evaluation have not
+run. Shared A-only paired tuning is implemented and tested;65 tests pass.
+See n35_internal_execution_report_v1.json and ../OFFICE_N35_TUNING.md.
+The methods working draft is manuscript/methods_working_draft.md; comparative
+results, final refits, statistics, orthogonal validation and submission remain
+incomplete. Long-run compute location is awaiting PI clarification.
+Earlier dated records below are historical.
+
 # Current study status — 2026-11-18
 
 **Decoder update:** The investigation is resolved at the source-reference

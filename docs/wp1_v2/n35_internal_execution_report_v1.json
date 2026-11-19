@@ -1,0 +1,41 @@
+{
+  "records": {
+    "BRCA": {
+      "TFs": 1058,
+      "independent_evaluation_performed": false,
+      "integrity": "all hashes, node orders and finite values verified",
+      "methods_completed": [
+        "PRIOR",
+        "SMALLREGNET",
+        "SIMPLE_RESIDUAL_SELECT",
+        "UNGATED_ADAPTER"
+      ],
+      "output": "outputs/n35_controls_smoke_v1/BRCA/main/attempt_01",
+      "remaining_methods": [
+        "NETREX2018",
+        "HLICORN_TARGET_ONLY"
+      ],
+      "seconds": 2.9085515830665827,
+      "targets": 1983
+    },
+    "LUAD": {
+      "TFs": 642,
+      "independent_evaluation_performed": false,
+      "integrity": "all hashes, node orders and finite values verified",
+      "methods_completed": [
+        "PRIOR",
+        "SMALLREGNET",
+        "SIMPLE_RESIDUAL_SELECT",
+        "UNGATED_ADAPTER"
+      ],
+      "output": "outputs/n35_controls_smoke_v1/LUAD/main/attempt_01",
+      "remaining_methods": [
+        "NETREX2018",
+        "HLICORN_TARGET_ONLY"
+      ],
+      "seconds": 1.7221429171040654,
+      "targets": 1912
+    }
+  },
+  "scope": "first draw, fixed preset, execution-only; not a complete benchmark"
+}
