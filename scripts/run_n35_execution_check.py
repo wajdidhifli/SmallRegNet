@@ -27,12 +27,12 @@ from smallregnet.network_inputs import project_best_candidates
 from run_wp1_inference import verify_snapshot
 
 
-def require_approval(path, config_path):
+def require_approval(path, config_path, required_scope='N35_first_draw_execution_check'):
     if path is None or not Path(path).exists():
         raise ValueError('PI protocol approval record required before any comparative method fits')
     approval = json.loads(Path(path).read_text())
     if (approval.get('status') != 'PI_approved'
-            or approval.get('scope') != 'N35_first_draw_execution_check'
+            or approval.get('scope') != required_scope
             or approval.get('config_sha256') != sha256(config_path)):
         raise ValueError('Approval must explicitly match the fixed-preset execution-check configuration')
     cfg=json.loads(Path(config_path).read_text())
@@ -62,9 +62,10 @@ def main():
     parser.add_argument('--study', default='main', choices=['main','normal_control'])
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--approval', type=Path)
+    parser.add_argument('--controls-only',action='store_true',help='Bounded four-internal-method execution smoke; no external fits or evaluation')
     args = parser.parse_args()
     config_file = ROOT/'configs/n35_pilot_candidate_v4.json'
-    require_approval(args.approval, config_file)
+    require_approval(args.approval, config_file, 'N35_internal_controls_smoke' if args.controls_only else 'N35_first_draw_execution_check')
     cfg = json.loads(config_file.read_text())
     if cfg['adaptation']['gene_score'] != 'full_predictive_variance':
         raise ValueError('Runner requires the approved predictive-variance scoring contract')
@@ -113,9 +114,9 @@ def main():
     torch.set_num_threads(model_settings['torch_threads'])
     if args.attempt < 1:
         raise ValueError('Positive attempt required')
-    dest = ROOT/'outputs/n35_execution_v1'/args.tissue/args.study/f'attempt_{args.attempt:02d}'
+    dest = ROOT/'outputs'/('n35_controls_smoke_v1' if args.controls_only else 'n35_execution_v1')/args.tissue/args.study/f'attempt_{args.attempt:02d}'
     dest.mkdir(parents=True, exist_ok=False)
-    json_once(dest/'started.json', {'scope':'first_draw_execution_only_no_silver_or_E_evaluation',
+    json_once(dest/'started.json', {'scope':'controls_smoke_only' if args.controls_only else 'first_draw_execution_only_no_silver_or_E_evaluation',
         'config_sha256': sha256(config_file), 'approval_sha256': sha256(args.approval),
         'reference_checkpoint_sha256': sha256(reference/'model.pt'), 'target_job': job,
         'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
@@ -132,6 +133,11 @@ def main():
                 if name != 'PRIOR':
                     pd.DataFrame({'gene_id':prior.index,'score':result['scores'],
                         'selected':result['selected'],'strength':result['strengths']}).to_csv(dest/f'{name}_selection.csv',index=False)
+            if args.controls_only:
+                json_once(dest/'success.json',{'seconds':time.monotonic()-start,'metrics_computed':False,
+                    'methods_completed':list(results),'external_methods_not_run':['NETREX2018','HLICORN_TARGET_ONLY'],
+                    'output_hashes':{str(p.relative_to(dest)):sha256(p) for p in dest.rglob('*') if p.is_file()}})
+                return
             external = cfg['netrex']
             native = fit_candidate(pd.DataFrame(x.T,index=prior.index,columns=expression.columns),
                 prior.abs().gt(nodes['support_tolerance']).astype(float),
