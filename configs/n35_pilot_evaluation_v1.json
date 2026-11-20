@@ -1,0 +1,21 @@
+{
+  "status": "PI_authorized_descriptive_pilot_evaluation",
+  "authority": "PI elected to stop heavy repetitions, proceed with existing paired draws and evaluate promise before deciding on extension; explicitly instructed proceed",
+  "tissues": ["BRCA", "LUAD"],
+  "study": "main",
+  "seeds": [1001, 1002, 1003, 1004],
+  "N": 35,
+  "methods": ["PRIOR", "HLICORN_TARGET_ONLY", "NETREX2018", "SIMPLE_RESIDUAL_SELECT", "UNGATED_ADAPTER", "SMALLREGNET"],
+  "training_config": "configs/n35_pilot_candidate_v4.json",
+  "node_index": "manifests/adaptation_v1/index.json",
+  "freeze_index": "manifests/wp1_v2/freeze_index.json",
+  "support_tolerance": 0.000001,
+  "primary": "normalized average precision against the frozen source-node-projected S silver network",
+  "prediction": "mean squared error in source-standardized units on E, using observed TFs only; no encoder or E fitting",
+  "netrex_prediction": "unavailable from native consensus ranks; do not fabricate signed weights",
+  "statistics": "paired per-draw results, means/ranges and descriptive paired differences; no independent-seed p-values or confirmatory intervals",
+  "unpaired_BRCA_seed1005": "preserved outside balanced pilot; not selected or discarded by outcome",
+  "normal_controls": "not completed; no null-control/low-false-change claim permitted",
+  "extension": "May be informed by pilot promise and feasibility; retain frozen methods/grids and all results, disclose continuation. Any method changes after E inspection are exploratory and need fresh independent evidence for confirmation.",
+  "new_fits_authorized": false
+}
