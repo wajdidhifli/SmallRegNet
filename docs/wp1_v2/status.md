@@ -1,3 +1,14 @@
+# Current study status — reduced pilot evaluated
+
+The PI-authorized four-paired-draw N35 pilot has been evaluated on the frozen
+silver networks and E expression. No new fitting was launched. The full method
+does not meet the original superiority criterion: ungated adaptation is stronger
+in both tissues, and simple residual selection has no worse mean results.
+Full SmallRegNet improves E MSE over prior but has mixed structural recovery.
+See n35_pilot_results_v1.md and n35_pilot_interpretation_v1.md. Normal controls
+remain incomplete. No confirmatory claim; further model changes after this
+endpoint inspection are exploratory. Earlier progress below is historical.
+
 # Current study status — first-pair refits verified
 
 Both main seed1001,N35 jobs now have all six method networks, verified hashes,

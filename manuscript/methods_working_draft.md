@@ -69,7 +69,10 @@ uses all targets with the same score/anchor family. The VAE-free residual
 control uses raw prior residual MSE in the fixed source-standardized units,
 with the same gate, strength mapping and adapter, without VAE-derived variances.
 
-The primary target size is35, with ten frozen, paired A draws per tumor tissue.
+The primary target size is35, with ten originally frozen, paired A draws per tumor tissue. A compute-driven
+amendment reduced the independently evaluated pilot to four completed paired
+draws (seeds1001–1004) per tissue before endpoint inspection; the unpaired
+completed breast seed1005 is preserved outside this balanced pilot.
 The N35 normal-control A pool contains exactly35 donors, so its ten seed-labelled
 files represent one unique cohort and are not ten replicates. Methods are the
 untouched prior, target-only pyHLicorn, official NetREX2018, simple residual

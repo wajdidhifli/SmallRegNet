@@ -1,0 +1,9 @@
+{
+  "artifacts": {
+    "docs/wp1_v2/n35_pilot_results_v1.md": "55bdaf33b94756465a150fc32fd9ee4ffb0b0b2d36177f7cd325f33af5003b01",
+    "outputs/n35_pilot_evaluation_v1/figure.png": "4499861f3ada18682fc5df17badfe9018c0b85383cca477fff6ee65a46bd7322",
+    "outputs/n35_pilot_evaluation_v1/results.json": "3cf9f68b1dbae8e42389f81fd86412cf5d68d3a1abf2d3b9b00ac1284ef7dd61"
+  },
+  "claim": "descriptive pilot only; negative primary findings retained; normal controls incomplete",
+  "evaluation_config_sha256": "603bac4b40af1fea1504dd92e44f34b6a0c6377dca6b704e5baadfec6c6d8398"
+}
