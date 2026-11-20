@@ -158,3 +158,10 @@ def fit_candidate(expression, prior_support, *, upstream_path, workdir,
         raise
     finally:
         np.random.set_state(previous_rng)
+
+
+def run_validation_candidate(payload):
+    """Isolated worker entry point. Return predictions; keep raw ranks on disk."""
+    training, support, options = payload
+    result = fit_candidate(training, support, **options)
+    return {'validation_prediction': result['validation_prediction']}

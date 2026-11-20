@@ -1,10 +1,12 @@
 import numpy as np
+import pytest
 import torch
 from smallregnet.reference_models import ReferenceVAE
 from smallregnet.tuning import tune_draw
 
 
-def test_fold_local_paired_tuning_excludes_hidden_validation_targets():
+@pytest.mark.parametrize("batch", [False, True])
+def test_fold_local_paired_tuning_excludes_hidden_validation_targets(batch):
     rng=np.random.default_rng(17)
     r=rng.normal(size=(9,2));x=rng.normal(size=(9,5));w=np.ones((5,2))*.1
     ids=np.array([f'p{i}' for i in range(9)]);genes=np.array([f'g{i}' for i in range(5)])
@@ -23,7 +25,12 @@ def test_fold_local_paired_tuning_excludes_hidden_validation_targets():
         seen.append((kw['fold'],kw['candidate']))
         # Deterministic stand-in: exercise budget, selection and labels, no solver claim.
         return {'validation_prediction':np.zeros((len(visible),len(genes)))}
-    result=tune_draw(model,r,x,w,ids,['Female']*6+['Male']*3,genes,["r0","r1"],config=config,netrex_fit=native)
+    def native_batch(training, prior, requests):
+        for request in requests:
+            yield native(training, prior, **request)
+
+    callback = {'netrex_batch': native_batch} if batch else {'netrex_fit': native}
+    result=tune_draw(model,r,x,w,ids,['Female']*6+['Male']*3,genes,["r0","r1"],config=config,**callback)
     assert len(seen)==6 and result['selected_indices']['NETREX2018']==0
     assert all(len(v)==2 for v in result['validation_mse'].values())
     assert sum(len(v['validation_patients']) for v in result['folds'])==9

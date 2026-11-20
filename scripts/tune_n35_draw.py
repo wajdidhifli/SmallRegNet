@@ -1,20 +1,16 @@
 """Execute one frozen N35 A-only tuning job; default is an inexpensive dry run."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import traceback
 import pandas as pd
-import torch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from smallregnet.provenance import sha256,json_once
 from smallregnet.reference_registry import registered_reference
-from smallregnet.reference_models import ReferenceVAE
-from smallregnet.netrex import fit_candidate
-from smallregnet.tuning import tune_draw
-from run_n35_execution_check import require_approval
-from run_wp1_inference import verify_snapshot
+from smallregnet.netrex import run_validation_candidate
 
 
 def main():
@@ -25,12 +21,23 @@ def main():
     p.add_argument('--seed',type=int,choices=range(1001,1011),default=1001)
     p.add_argument('--execute',action='store_true')
     p.add_argument('--attempt',type=int,default=1)
+    p.add_argument('--netrex-workers',type=int,default=1,choices=range(1,10),
+                   metavar='1–9',help='Independent NetREX settings run concurrently within each fold')
     a=p.parse_args()
     config_path=ROOT/'configs/n35_pilot_candidate_v4.json'
     cfg=json.loads(config_path.read_text())
     print('One N35 draw: 9 configurations x 3 shared patient folds per tuned method; NetREX uses 2 native bootstraps per fit.',flush=True)
     if not a.execute:
         print('Dry run only. No model fits, silver/E access or output changes.');return
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    from contextlib import nullcontext
+    import torch
+    from run_n35_execution_check import require_approval
+    from run_wp1_inference import verify_snapshot
+    from smallregnet.reference_models import ReferenceVAE
+    from smallregnet.tuning import tune_draw
+
     require_approval(a.approval,config_path,'N35_A_only_tuning');verify_snapshot()
     if a.study=='normal_control' and a.seed!=1001:
         raise ValueError('N35 control draws are identical: reuse seed1001; do not fit duplicate donors')
@@ -56,18 +63,50 @@ def main():
     dest=ROOT/'outputs/n35_tuning_v1'/a.tissue/a.study/f'seed{a.seed}/attempt_{a.attempt:02d}'
     dest.mkdir(parents=True,exist_ok=False)
     json_once(dest/'started.json',{'config_sha256':sha256(config_path),'approval_sha256':sha256(a.approval),
+        'netrex_workers':a.netrex_workers,
+        'numeric_thread_environment':{name:os.environ.get(name) for name in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','VECLIB_MAXIMUM_THREADS','MKL_NUM_THREADS')},
         'job':job,'scope':'A_only_selection_no_silver_or_E','reference_checkpoint_sha256':sha256(source/'model.pt')})
     try:
-        def native(training,support,**kw):
-            fold=kw.pop('fold');candidate=kw.pop('candidate')
-            result=fit_candidate(training,support,upstream_path=ROOT/cfg['netrex']['source'],
-                workdir=dest/f'fold_{fold:02d}/netrex_{candidate:02d}',iterations=cfg['netrex']['iterations'],
-                seed=cfg['netrex']['seed']+fold,**kw)
-            print(f'Completed NetREX fold {fold+1}/3, setting {candidate+1}/9',flush=True)
-            return result
-        result=tune_draw(model,expr.loc[nodes['regulators']].T.to_numpy(),expr.loc[nodes['targets']].T.to_numpy(),
-            prior.to_numpy(),manifest.patient_id.to_numpy(),manifest.sex.to_numpy(),nodes['targets'],nodes['regulators'],
-            config=cfg,netrex_fit=native)
+        pool = (ProcessPoolExecutor(max_workers=a.netrex_workers, mp_context=multiprocessing.get_context('spawn'))
+                if a.netrex_workers > 1 else nullcontext())
+        with pool as executor:
+            def native_batch(training, support, requests):
+                payloads = []
+                for request in requests:
+                    options = dict(request)
+                    fold = options.pop('fold')
+                    candidate = options.pop('candidate')
+                    options.update(upstream_path=ROOT/cfg['netrex']['source'],
+                                   workdir=dest/f'fold_{fold:02d}/netrex_{candidate:02d}',
+                                   iterations=cfg['netrex']['iterations'], seed=cfg['netrex']['seed']+fold)
+                    payloads.append((training, support, options))
+                def log(request):
+                    print(f"Completed NetREX fold {request['fold']+1}/3, setting {request['candidate']+1}/9",flush=True)
+
+                if executor is None:
+                    for request, payload in zip(requests, payloads, strict=True):
+                        result = run_validation_candidate(payload)
+                        log(request)
+                        yield result
+                    return
+
+                futures = {executor.submit(run_validation_candidate, payload): i
+                           for i, payload in enumerate(payloads)}
+                ordered = [None] * len(payloads)
+                try:
+                    for future in as_completed(futures):
+                        i = futures[future]
+                        ordered[i] = future.result()
+                        log(requests[i])
+                finally:
+                    for future in futures:
+                        future.cancel()
+                yield from ordered
+
+
+            result=tune_draw(model,expr.loc[nodes['regulators']].T.to_numpy(),expr.loc[nodes['targets']].T.to_numpy(),
+                prior.to_numpy(),manifest.patient_id.to_numpy(),manifest.sex.to_numpy(),nodes['targets'],nodes['regulators'],
+                config=cfg,netrex_batch=native_batch)
         json_once(dest/'selection.json',result)
         json_once(dest/'success.json',{'selection_sha256':sha256(dest/'selection.json'),
             'note':'Selection only; final refits and independent evaluation remain separate'})

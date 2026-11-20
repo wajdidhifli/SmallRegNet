@@ -9,7 +9,7 @@ ADAPTERS=('SMALLREGNET','SIMPLE_RESIDUAL_SELECT','UNGATED_ADAPTER')
 
 
 def tune_draw(model, regulators, targets, prior, patients, sex, target_ids, regulator_ids, *,
-              config, netrex_fit, folds=3, hidden_fraction=.2, seed=20261118):
+              config, netrex_fit=None, netrex_batch=None, folds=3, hidden_fraction=.2, seed=20261118):
     """Select one setting per method using identical patients/hidden genes.
 
     netrex_fit receives training expression, binary prior, ONLY visible validation
@@ -18,6 +18,8 @@ def tune_draw(model, regulators, targets, prior, patients, sex, target_ids, regu
     Ties use the original grid order. Failed/nonfinite candidates raise, never
     silently disappear. This function does not perform final all-draw fitting.
     """
+    if (netrex_fit is None) == (netrex_batch is None):
+        raise ValueError('Supply one NetREX execution callback')
     r,x,w=map(lambda a:np.asarray(a,dtype=float),(regulators,targets,prior))
     patients=np.asarray(patients);genes=np.asarray(target_ids);tfs=np.asarray(regulator_ids)
     if (x.ndim!=2 or r.ndim!=2 or len(x)!=len(r) or len(x)!=len(patients)
@@ -48,12 +50,13 @@ def tune_draw(model, regulators, targets, prior, patients, sex, target_ids, regu
                 error=np.square(prediction-x[validation][:,hidden]).sum()
                 if not np.isfinite(error):raise FloatingPointError('Nonfinite adapter validation error')
                 totals[method][candidate]+=error
-        for candidate,(retention,ratio) in enumerate(native_grid):
-            result=netrex_fit(
-                pd.DataFrame(x[train].T,index=genes,columns=patients[train]),support,
-                validation_visible=pd.DataFrame(x[validation][:,visible],index=patients[validation],columns=genes[visible]),
-                visible_indices=visible,retention=retention,total_edge_ratio=ratio,
-                fold=fold,candidate=candidate)
+        training = pd.DataFrame(x[train].T, index=genes, columns=patients[train])
+        validation_visible = pd.DataFrame(x[validation][:, visible], index=patients[validation], columns=genes[visible])
+        requests = [dict(validation_visible=validation_visible, visible_indices=visible,
+                         retention=retention, total_edge_ratio=ratio, fold=fold, candidate=candidate)
+                    for candidate, (retention, ratio) in enumerate(native_grid)]
+        result_stream = (netrex_fit(training, support, **request) for request in requests) if netrex_batch is None else netrex_batch(training, support, requests)
+        for candidate, (_, result) in enumerate(zip(requests, result_stream, strict=True)):
             prediction=np.asarray(result['validation_prediction'],dtype=float)
             if prediction.shape!=(len(validation),len(genes)) or not np.isfinite(prediction).all():
                 raise ValueError('Invalid masked-gene NetREX prediction')

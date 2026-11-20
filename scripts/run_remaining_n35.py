@@ -48,10 +48,14 @@ def complete(folder,kind,config_hash,reference_hash,selection_hash=None,expected
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--execute',action='store_true')
+    parser.add_argument('--netrex-workers',type=int,default=1,choices=range(1,10),metavar='1–9')
+    parser.add_argument('--normal-controls-only',action='store_true',help='Run the two unique normal-control draws')
     a=parser.parse_args()
     cfgfile=ROOT/'configs/n35_pilot_candidate_v4.json';cfg=json.loads(cfgfile.read_text());digest=sha256(cfgfile)
     references={f'{t}/{s}':sha256(registered_reference(ROOT,cfg,f'{t}/{s}')/'model.pt') for t in ['BRCA','LUAD'] for s in ['main','normal_control']}
     for tissue,study,seed in jobs():
+        if a.normal_controls_only and study != 'normal_control':
+            continue
         tuning=latest_attempt(ROOT/'outputs/n35_tuning_v1'/tissue/study/f'seed{seed}')
         refit=latest_attempt(ROOT/'outputs/n35_refits_v1'/tissue/study/f'seed{seed}')
         rh=references[f'{tissue}/{study}']
@@ -65,14 +69,14 @@ def main():
         if not plan.exists():run(['scripts/prepare_n35_target_inputs.py','--seed',str(seed)])
         if not tuned:
             run(['scripts/tune_n35_draw.py','--tissue',tissue,'--study',study,'--seed',str(seed),'--execute',
-                 '--approval','docs/wp1_v2/n35_A_tuning_authorization_v1.json'])
+                 '--approval','docs/wp1_v2/n35_A_tuning_authorization_v1.json','--netrex-workers',str(a.netrex_workers)])
             if not complete(tuning,'tuning',digest,rh,expected_job=(tissue,study,seed)):raise RuntimeError('Tuning did not complete')
         selection=sha256(tuning/'selection.json')
         if not fitted:
             run(['scripts/run_n35_execution_check.py','--tissue',tissue,'--study',study,'--seed',str(seed),
                  '--tuned-selection',str(tuning),'--approval','docs/wp1_v2/n35_planned_refits_authorization_v1.json'])
             if not complete(refit,'refit',digest,rh,selection,expected_job=(tissue,study,seed)):raise RuntimeError('Refit did not complete')
-    print('All planned N35 fits complete.' if a.execute else 'Dry run only; no fits launched.',flush=True)
+    print('All requested N35 fits complete.' if a.execute else 'Dry run only; no fits launched.',flush=True)
 
 
 if __name__=='__main__':main()

@@ -61,3 +61,37 @@ metrics. Outputs go to outputs/n35_refits_v1/{tissue}/main/seed1001/attempt_01.
 The target-only stage may be slow; its log is target_only_native/cli.log.
 A completed refit contains all six method files and success.json. This remains
 one draw per tissue, not the full ten-draw benchmark. Do not overwrite attempts.
+
+## Faster local execution
+
+Use three independent NetREX worker processes with one BLAS thread each. The
+parent collects validation predictions by grid index, so completion order has
+no effect on scoring, ties or selection. Each worker retains the original
+native solver, seed, two bootstraps and its own output directory. The final
+NetREX refit and target-only pyHLicorn inference still run sequentially as in
+the original driver. The worker default is one for existing callers.
+
+For the two pending normal controls following the four-draw pilot:
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/run_remaining_n35.py --normal-controls-only --netrex-workers 3
+python scripts/run_remaining_n35.py --normal-controls-only --netrex-workers 3 --execute
+```
+
+The first invocation previews the scope. The second runs only those two
+same-tissue control draws. Use a single batch invocation. Completed jobs are
+verified and reused, and incomplete attempts are preserved for inspection.
+A single draw can also use `--netrex-workers 3` with `tune_n35_draw.py`.
+
+On the study Mac, three settings on archived BRCA seed1001 fold1 data took
+57.2 s sequentially and 22.9 s with three workers (2.49x) with
+`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`. The benchmark used retention .6,
+total-edge ratios 1.0/1.2/1.5, two native bootstraps and a four-iteration cap
+solely for timing. Serial and parallel rank and per-bootstrap prediction CSVs
+matched byte for byte, and the in-memory predictions matched exactly.
+The production budget remains 1000 iterations. This is a bounded tuning
+benchmark, so full-draw speed and scaling to higher worker counts are unmeasured.
+The 72-test suite passed. The accumulated saved durations include wall time,
+which can include laptop sleep. They should be read as stage breakdowns and
+not forecasts of active computation.
