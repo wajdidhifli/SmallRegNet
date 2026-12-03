@@ -151,11 +151,11 @@ All study manifests (`manifests/`), frozen configuration files (`configs/`), eva
 
 ---
 
-## Authors
+## Authors & Citation
 
-Wajdi Dhifli*, Ali Assi, Allan De Clercq, Quentin Kalinka, Nour Elislem Karabadji, and Mohamed Elati*.
+Wajdi Dhifli, Ali Assi, Allan De Clercq, Quentin Kalinka, Nour Elislem Karabadji, and Mohamed Elati.
 
-*Corresponding authors: `wajdi.dhifli@univ-lille.fr`, `mohamed.elati@univ-lille.fr`.*
+> *SmallRegNet: gene regulatory network adaptation in small transcriptomic cohorts using variational autoencoders and prior-guided learning*
 
 ---
 
