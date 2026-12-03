@@ -148,6 +148,6 @@ Wajdi Dhifli*, Ali Assi, Allan De Clercq, Quentin Kalinka, Nour Elislem Karabadj
 
 `smallregnet` is distributed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`), permitting any noncommercial purpose including academic, educational, and public research use.
 
-> Required Notice: Copyright 2026 Wajdi Dhifli, Mohamed Elati, and SmallRegNet contributors (https://github.com/wajdidhifli/SmallRegNet)
+> Required Notice: Copyright 2026 Wajdi Dhifli, and SmallRegNet contributors
 
 Note that optional cooperative GRN inference via `pyhlicorn` (`smallregnet[inference]`) is distributed separately under `GPL-3.0-or-later` and is not bundled with the core `smallregnet` distribution.
