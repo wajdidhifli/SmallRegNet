@@ -53,7 +53,7 @@ When local `data/processed/` caches and reference checkpoints are present, `test
 ### Reference CVAE Training (`Section 2.3.2`)
 
 Frozen protocol settings (`configs/n35_pairs_cap_followup_v1.json`):
-- `prior_std = sqrt(0.1)` ($\tau^2 = 0.1$), `initial_observation_std = 0.1`, `encoder_mode = "free"`
+- `prior_std = sqrt(0.1)` (τ<sup>2</sup> = 0.1), `initial_observation_std = 0.1`, `encoder_mode = "free"`
 - `steps = 10000`, `learning_rate = 1e-3`, 200-step linear KL warm-up, analytic expected ELBO, profiled observation variance MLE (`noise_optimizer = "profiled_mle"`)
 
 ```bash

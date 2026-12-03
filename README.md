@@ -9,16 +9,18 @@
 
 ## Method Overview
 
-When adapting a tissue-matched reference GRN $W_0 \in \mathbb{R}^{g \times p}$ ($g$ target genes, $p$ transcription factors) to a small target cohort of $N \ll p$ donors, SmallRegNet combines:
+When adapting a tissue-matched reference GRN <i>W</i><sub>0</sub> ∈ ℝ<sup><i>g</i> × <i>p</i></sup> (<i>g</i> target genes, <i>p</i> transcription factors) to a small target cohort of <i>N</i> ≪ <i>p</i> donors, SmallRegNet combines:
 
-1. **Reference Conditional VAE ($D_0$):** A conditional Gaussian prior $p(z \mid r) = \mathcal{N}(r, \tau^2 I_p)$ ($\tau^2 = 0.1$) centered on measured TF expression $r$, paired with a linear Gaussian decoder $p_\theta(x \mid z) = \mathcal{N}(W_{\mathrm{dec}} z, \sigma^2 I_g)$ constrained to the reference network support mask $M_{ij} = \mathbf{1}\{|W_{0,ij}| > 10^{-6}\}$.
-2. **Probabilistic Discrepancy Scoring:** Marginalizing $z$ yields the gene-level predictive variance $v_i = \tau^2 \|W_{\mathrm{dec}, i:}\|_2^2 + \sigma^2$ and normalized target discrepancy score $S_i = \frac{1}{N v_i}\sum_{a=1}^N [x_{ai} - (W_{\mathrm{dec}} r_a)_i]^2$.
-3. **Prior-Anchored Adaptation with Unpenalized Intercept:** For each target gene $i$, SmallRegNet solves the weighted quadratic objective around $w_{0i} = W_{0,i:}^\top$:
+1. **Reference Conditional VAE (<i>D</i><sub>0</sub>):** A conditional Gaussian prior <i>p</i>(<i>z</i> | <i>r</i>) = 𝒩(<i>r</i>, τ<sup>2</sup><i>I<sub>p</sub></i>) (τ<sup>2</sup> = 0.1) centered on measured TF expression <i>r</i>, paired with a linear Gaussian decoder <i>p</i><sub>θ</sub>(<i>x</i> | <i>z</i>) = 𝒩(<i>W</i><sub>dec</sub><i>z</i>, σ<sup>2</sup><i>I<sub>g</sub></i>) constrained to the reference network support mask <i>M<sub>ij</sub></i> = <b>1</b>(|<i>W</i><sub>0,<i>ij</i></sub>| > 10<sup>−6</sup>).
+2. **Probabilistic Discrepancy Scoring:** Marginalizing <i>z</i> yields the gene-level predictive variance <i>v<sub>i</sub></i> = τ<sup>2</sup>‖<i>W</i><sub>dec,<i>i</i>:</sub>‖<sub>2</sub><sup>2</sup> + σ<sup>2</sup> and normalized target discrepancy score <i>S<sub>i</sub></i> = (1 / (<i>N v<sub>i</sub></i>)) ∑<sub><i>a</i>=1..<i>N</i></sub> [<i>x<sub>ai</sub></i> − (<i>W</i><sub>dec</sub><i>r<sub>a</sub></i>)<sub><i>i</i></sub>]<sup>2</sup>.
+3. **Prior-Anchored Adaptation with Unpenalized Intercept:** For each target gene <i>i</i>, SmallRegNet solves the weighted quadratic objective around <i>w</i><sub>0<i>i</i></sub> = <i>W</i><sub>0,<i>i</i>:</sub><sup>⊤</sup>:
 
-   $$\min_{\delta_i, \alpha_i} \frac{\|e_i - \alpha_i \mathbf{1}_N - R\delta_i\|_2^2}{Ng} + \frac{\mu_i}{2}\delta_i^\top D_i \delta_i, \qquad e_i = X_{:i} - R w_{0i}$$
+   ```text
+   min_{δ_i, α_i}  ||e_i − α_i 1_N − R δ_i||_2^2 / (N g)  +  (μ_i / 2) δ_i^T D_i δ_i,    e_i = X_{:i} − R w_{0i}
+   ```
 
-   with $\mu_i = \mu_0 / (\log(1 + S_i) + \epsilon)$ (or constant $\mu_i = \mu_0$ for the **VAE-free uniform-anchor variant**) and $D_{i,jj} = (|W_{0,ij}|^{1/2} + \epsilon)^{-1}$.
-4. **Exact Patient-Space Optimization:** Using the centering matrix $H = I_N - \mathbf{1}_N \mathbf{1}_N^\top / N$ and Woodbury matrix identity, the $p$-dimensional linear system reduces exactly to an $N \times N$ patient-space solve per target batch, with $\mu_0$ selected via 3-fold stratified masked-gene cross-validation within the adaptation cohort.
+   with μ<sub><i>i</i></sub> = μ<sub>0</sub> / (log(1 + <i>S<sub>i</sub></i>) + ε) (or constant μ<sub><i>i</i></sub> = μ<sub>0</sub> for the **VAE-free uniform-anchor variant**) and <i>D<sub>i,jj</sub></i> = (|<i>W</i><sub>0,<i>ij</i></sub>|<sup>1/2</sup> + ε)<sup>−1</sup>.
+4. **Exact Patient-Space Optimization:** Using the centering matrix <i>H</i> = <i>I<sub>N</sub></i> − <b>1</b><sub><i>N</i></sub><b>1</b><sub><i>N</i></sub><sup>⊤</sup> / <i>N</i> and the Woodbury matrix identity, the <i>p</i>-dimensional linear system reduces exactly to an <i>N</i> × <i>N</i> patient-space solve per target batch, with μ<sub>0</sub> selected via 3-fold stratified masked-gene cross-validation within the adaptation cohort.
 
 ---
 
@@ -54,9 +56,9 @@ pip install -e ".[dev]"
 ## Quickstart
 
 **Shape conventions:**
-- `prior_weights`: shape `(n_targets, n_regulators)` ($W_0 \in \mathbb{R}^{g \times p}$)
-- `regulators`: shape `(n_samples, n_regulators)` ($R \in \mathbb{R}^{N \times p}$)
-- `targets`: shape `(n_samples, n_targets)` ($X \in \mathbb{R}^{N \times g}$)
+- `prior_weights`: shape `(n_targets, n_regulators)` (<i>W</i><sub>0</sub> ∈ ℝ<sup><i>g</i> × <i>p</i></sup>)
+- `regulators`: shape `(n_samples, n_regulators)` (<i>R</i> ∈ ℝ<sup><i>N</i> × <i>p</i></sup>)
+- `targets`: shape `(n_samples, n_targets)` (<i>X</i> ∈ ℝ<sup><i>N</i> × <i>g</i></sup>)
 
 ### 1. Primary SmallRegNet (CVAE Discrepancy + Unpenalized Intercept)
 
@@ -89,7 +91,7 @@ metrics = est.evaluate_ranking(silver_df)
 
 ### 2. VAE-Free Uniform-Anchor Variant (`scoring="uniform"`)
 
-Replaces gene-specific discrepancy weighting with a uniform regularization strength $\mu_i = \mu_0$ while retaining the same edge penalties $D_i$, unpenalized intercept $\alpha_i$, and patient-space Woodbury solver:
+Replaces gene-specific discrepancy weighting with a uniform regularization strength μ<sub><i>i</i></sub> = μ<sub>0</sub> while retaining the same edge penalties <i>D<sub>i</sub></i>, unpenalized intercept α<sub><i>i</i></sub>, and patient-space Woodbury solver:
 
 ```python
 uniform = SmallRegNet(scoring="uniform", intercept=True, gated=False)
@@ -122,9 +124,9 @@ All methodological variants evaluated in Table 2 of the manuscript are available
 | Raw residual | `"raw"` | `True` | `False` |
 | Gated VAE | `"vae"` | `True` | `True` |
 | Gated reference residual | `"reference_residual"` | `True` | `True` |
-| Any variant without intercept ($\alpha_i = 0$) | any above | `False` | `False` / `True` |
+| Any variant without intercept (α<sub><i>i</i></sub> = 0) | any above | `False` | `False` / `True` |
 
-For low-level direct optimization with precomputed $\mu_i$, use `solve_anchored_weights(...)` (or `anchored_l2(...)` for the original no-intercept active-mask API).
+For low-level direct optimization with precomputed μ<sub><i>i</i></sub>, use `solve_anchored_weights(...)` (or `anchored_l2(...)` for the original no-intercept active-mask API).
 
 See [examples/quickstart.py](examples/quickstart.py) for a complete runnable script on DataFrames.
 
