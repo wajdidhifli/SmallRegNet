@@ -7,7 +7,7 @@ name = "smallregnet"
 version = "0.1.0"
 description = "Prior-guided conditional VAE framework for gene regulatory network adaptation in small transcriptomic cohorts"
 readme = "README.md"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [

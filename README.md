@@ -1,7 +1,7 @@
 # SmallRegNet
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 
 **SmallRegNet** is a Python package and reproducible study repository for **gene regulatory network (GRN) adaptation in small transcriptomic cohorts** using conditional variational autoencoders (CVAEs) and prior-guided learning.
 
@@ -146,4 +146,8 @@ Wajdi Dhifli*, Ali Assi, Allan De Clercq, Quentin Kalinka, Nour Elislem Karabadj
 
 ## License
 
-`smallregnet` is distributed under the [MIT License](LICENSE). Note that optional cooperative GRN inference via `pyhlicorn` (`smallregnet[inference]`) uses `GPL-3.0-or-later`.
+`smallregnet` is distributed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`), permitting any noncommercial purpose including academic, educational, and public research use.
+
+> Required Notice: Copyright 2026 Wajdi Dhifli, Mohamed Elati, and SmallRegNet contributors (https://github.com/wajdidhifli/SmallRegNet)
+
+Note that optional cooperative GRN inference via `pyhlicorn` (`smallregnet[inference]`) is distributed separately under `GPL-3.0-or-later` and is not bundled with the core `smallregnet` distribution.
