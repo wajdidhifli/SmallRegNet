@@ -1,6 +1,6 @@
 # SmallRegNet
 
-[![PyPI version](https://img.shields.io/pypi/v/smallregnet.svg?v=0.1.1)](https://pypi.org/project/smallregnet/)
+[![PyPI version](https://img.shields.io/pypi/v/smallregnet.svg)](https://pypi.org/project/smallregnet/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 
