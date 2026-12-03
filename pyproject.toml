@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smallregnet"
-version = "0.1.0"
+version = "0.1.1"
 description = "Prior-guided conditional VAE framework for gene regulatory network adaptation in small transcriptomic cohorts"
 readme = "README.md"
 license = "PolyForm-Noncommercial-1.0.0"

@@ -150,7 +150,7 @@ def test_adapt_network_functional_wrapper():
     )
     assert isinstance(fitted, SmallRegNet)
     assert fitted.selected_strength_ == 0.1
-    assert smallregnet.__version__ == '0.1.0'
+    assert smallregnet.__version__ == '0.1.1'
 
 
 @pytest.mark.skipif(

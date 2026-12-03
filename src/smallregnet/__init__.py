@@ -24,7 +24,7 @@ from .reference_models import (
 )
 from .validation import hidden_gene_indices, patient_folds
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "__version__",
