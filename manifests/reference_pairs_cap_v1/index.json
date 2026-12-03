@@ -1,0 +1,78 @@
+{
+  "node_index_sha256": "688d34d424581dc1a01f6d8a84e4ba71dcb431a1e9313175e5fb770a9710d8e3",
+  "records": {
+    "BRCA/main": {
+      "artifact_hashes": {
+        "model.pt": "f657fc3360bc4967957c612bb19b16a83514f28af6eb9171863977138e2051c8",
+        "started.json": "0c4dc1807b95c32eccd55dff6287cabf68c01d593e8f4c960bca36aabe185b85",
+        "success.json": "2e76abb013cf6b41f41a88d521e8bd7f53888cf932f77d72ffc1d627de7cb89c"
+      },
+      "directory": "outputs/reference_pairs_cap_v1/BRCA/main/attempt_01",
+      "source_config": "configs/n35_pairs_cap_followup_v1.json",
+      "source_patients": 80,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "6e0a39c83c685562c2a9f78b3b00ea0b2806f9867be0f0925f5e5e5b10466cc9",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    },
+    "BRCA/normal_control": {
+      "artifact_hashes": {
+        "model.pt": "f35260afdf6e6a24e8aad1f46883fcd1e272c5533a433ac7ec4b4f84f13d3b84",
+        "started.json": "f432f8830c7fd65b8b3dcf5cfb2e9255f1ecc3ae5fc178b9af6efcbfbf08b960",
+        "success.json": "bf35fb064eda4e161b70522310b0fe89c32997af0e88e48c24094e5422f120e9"
+      },
+      "directory": "outputs/reference_pairs_cap_v1/BRCA/normal_control/attempt_01",
+      "source_config": "configs/n35_pairs_cap_followup_v1.json",
+      "source_patients": 30,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "6e0a39c83c685562c2a9f78b3b00ea0b2806f9867be0f0925f5e5e5b10466cc9",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    },
+    "LUAD/main": {
+      "artifact_hashes": {
+        "model.pt": "c63d7811a73140a0bd3e53254cba73c7b676ccad3bac0b82a617caad66ccb5b1",
+        "started.json": "0d574bfa19a050d47103cf301491760c5d1531484f25606d32df597f9a50a5c2",
+        "success.json": "b8a197b49c4189238468a45d41c2af34a453213d125f0bb781b5916899433f9f"
+      },
+      "directory": "outputs/reference_pairs_cap_v1/LUAD/main/attempt_01",
+      "source_config": "configs/n35_pairs_cap_followup_v1.json",
+      "source_patients": 266,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "6e0a39c83c685562c2a9f78b3b00ea0b2806f9867be0f0925f5e5e5b10466cc9",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    },
+    "LUAD/normal_control": {
+      "artifact_hashes": {
+        "model.pt": "f1017b363b43b2bb004a87bec999175653b66bfafa2ab8aa0e33b1fba23f087a",
+        "started.json": "dccc493e5356effe1cfec000627f47aebc203eb7d23e3fdcfb64697772c0a900",
+        "success.json": "5396a6d7bcd5d0f4998eb7e0b4e2530d26572fba95b7549ac9188c2964c4da6c"
+      },
+      "directory": "outputs/reference_pairs_cap_v1/LUAD/normal_control/attempt_01",
+      "source_config": "configs/n35_pairs_cap_followup_v1.json",
+      "source_patients": 216,
+      "training_code_sha256": {
+        "scripts/train_reference_v1.py": "6e0a39c83c685562c2a9f78b3b00ea0b2806f9867be0f0925f5e5e5b10466cc9",
+        "src/smallregnet/reference_models.py": "7d0c07e025b4dbd5fc36d89f4934fc98f6bb114173b8878284d79f6796a7e3f5"
+      }
+    }
+  },
+  "reference_training": {
+    "beta": "linear from 0 to 1 across first 200 steps, then 1",
+    "device": "cpu",
+    "dtype": "float32",
+    "encoder_mode": "free",
+    "initial_observation_std": 0.1,
+    "learning_rate": 0.001,
+    "model": "ReferenceVAE",
+    "noise_optimizer": "profiled_mle",
+    "prior_std": 0.31622776601683794,
+    "seed": 20261118,
+    "steps": 10000,
+    "torch_threads": 4,
+    "training_pool": "normal_reference for main; normal_control_reference for controls",
+    "vae_estimator": "analytic"
+  },
+  "scope": "normal-reference fits using the pairs-cap priors"
+}

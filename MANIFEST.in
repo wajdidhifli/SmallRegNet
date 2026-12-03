@@ -1,0 +1,11 @@
+include LICENSE README.md pyproject.toml
+recursive-include src *.py
+recursive-include examples *.py
+exclude tests/*
+include tests/test_adaptation.py
+include tests/test_diagnostics.py
+include tests/test_reference_models.py
+include tests/test_smallregnet_package.py
+include tests/test_tuning.py
+include tests/test_validation.py
+global-exclude *.pyc __pycache__ .DS_Store

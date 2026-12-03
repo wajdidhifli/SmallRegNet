@@ -6,6 +6,7 @@ import subprocess
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from smallregnet.pairs_cap import EXTENDED_SIZES
 from smallregnet.provenance import sha256,json_once
 from smallregnet.reference_registry import registered_reference
 
@@ -19,7 +20,7 @@ def latest_attempt(base):
     return attempts[-1] if attempts else base/'attempt_01'
 
 
-def complete(folder,kind,config_hash,reference_hash,selection_hash=None,expected_job=None):
+def complete(folder,kind,config_hash,reference_hash,selection_hash=None,expected_job=None,*,n=35):
     if not folder.exists():return False
     if not (folder/'success.json').exists():
         raise ValueError(f'Incomplete attempt preserved: {folder}. Do not retry blindly; inspect failure/logs first.')
@@ -28,7 +29,7 @@ def complete(folder,kind,config_hash,reference_hash,selection_hash=None,expected
         raise ValueError(f'Configuration/reference mismatch: {folder}')
     if expected_job is not None:
         job=start['job'] if kind=='tuning' else start['target_job']
-        if (job['tissue'],job['study'],job['seed'])!=expected_job:
+        if (job['tissue'],job['study'],job['seed'])!=expected_job or job['N'] != n:
             raise ValueError('Existing attempt belongs to another tissue/study/draw')
     if kind=='tuning':
         if sha256(folder/'selection.json')!=success['selection_sha256']:raise ValueError('Changed selection')
@@ -41,6 +42,8 @@ def complete(folder,kind,config_hash,reference_hash,selection_hash=None,expected
         for name,digest in success['output_hashes'].items():
             if sha256(folder/name)!=digest:raise ValueError(f'Changed refit output: {name}')
         for name in ['PRIOR','SMALLREGNET','SIMPLE_RESIDUAL_SELECT','UNGATED_ADAPTER','NETREX2018','HLICORN_TARGET_ONLY']:
+            if name == 'HLICORN_TARGET_ONLY' and n in (5, 10, 20, *EXTENDED_SIZES) and start.get('target_only_omitted_for_runtime'):
+                continue
             if not (folder/(name+'.csv')).exists():raise ValueError('Incomplete method set')
     return True
 

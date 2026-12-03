@@ -1,3 +1,41 @@
+# Pairs-cap follow-up
+
+Use `configs/wp1_pairs_cap_v1.json` for new network preparation. The completed
+BRCA normal-control target-only draw has been registered as the first network
+under `outputs/pyhlicorn_pairs_cap_networks_v1`. New inference attempts use
+`outputs/pyhlicorn_013_cutoff_cap_v1_pairs_full`. Keep the original pilot
+artifacts and paths available for provenance and reporting. This follow-up
+uses the same frozen patient pools and has a separate network recipe.
+The follow-up treats both same-tissue transfer settings as main experiments.
+Normal-to-normal measures the magnitude of adaptation and held-out prediction
+when both cohorts are normal. Normal-to-tumor measures those outcomes under a
+disease context shift and also compares structural agreement with the disjoint
+tumor silver network. Run each setting separately in breast and lung. The existing
+directory labels `normal_control` and `main` identify the two settings and
+preserve their recorded paths. Normal-to-normal has no tumor silver endpoint.
+
+The PI authorized continuing the new recipe on 2026-11-20. The first execution
+uses seed 1001 at N=35 in each of the four tissue and context combinations.
+The source model is refit from each new reference prior using the earlier
+training schedule. Adaptation and mandatory NetREX2018 retain the prior tuning
+grids and A-only folds. The registered target-only networks supply the baseline.
+This follow-up remains descriptive on previously evaluated patient pools.
+
+The pairs-cap silver split-half checks are complete for the single frozen
+split per tissue. All networks were projected on the new normal-prior node
+sets. These figures describe repeatability within the follow-up.
+
+| Tissue | Symmetric split-half AP_norm | Split-half support Jaccard | Prior vs silver AP_norm |
+|---|---:|---:|---:|
+| BRCA | 0.18021 | 0.19687 | 0.01050 |
+| LUAD | 0.08734 | 0.12138 | 0.01305 |
+
+The first-draw local queue log is `outputs/n35_pairs_cap_followup_queue_v1.log`.
+The evaluation entry point is `scripts/evaluate_pairs_cap_followup.py`, which
+verifies all four refits before opening any held-out outcomes.
+
+The earlier pilot and status records follow.
+
 # Current study status — reduced pilot evaluated
 
 The PI-authorized four-paired-draw N35 pilot has been evaluated on the frozen

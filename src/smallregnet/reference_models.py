@@ -4,8 +4,29 @@ Network matrices are target x regulator. Latents represent TF coordinates,
 not edge uncertainty. Model/noise parameters are learned on reference data only.
 """
 import math
+import numpy as np
 import torch
 from torch import nn
+
+DEFAULT_PRIOR_STD = math.sqrt(0.1)
+DEFAULT_OBSERVATION_STD = 0.1
+DEFAULT_ENCODER_MODE = 'free'
+DEFAULT_TRAINING_STEPS = 10000
+DEFAULT_WARMUP_STEPS = 200
+DEFAULT_LEARNING_RATE = 1e-3
+DEFAULT_SEED = 20261118
+
+
+def linear_warmup_beta_schedule(steps, warmup_steps=DEFAULT_WARMUP_STEPS):
+    """Return the manuscript linear beta warm-up followed by unit KL weight."""
+    if isinstance(steps, bool) or not isinstance(steps, int) or steps <= 0:
+        raise ValueError('Positive integer steps required')
+    if isinstance(warmup_steps, bool) or not isinstance(warmup_steps, int) or warmup_steps < 0:
+        raise ValueError('Nonnegative integer warmup_steps required')
+    ramp_len = min(steps, warmup_steps)
+    if ramp_len == 0:
+        return np.ones(steps, dtype=float)
+    return np.concatenate([np.linspace(0.0, 1.0, ramp_len), np.ones(steps - ramp_len, dtype=float)])
 
 
 def _prior(weights, tolerance):
@@ -209,6 +230,12 @@ def full_predictive_gene_scores(model, regulators, targets):
     _inputs(targets, regulators, *model.reference_prior.shape)
     _, variance = model.conditional_predictive_moments(regulators)
     return gene_residual_scores(model, regulators, targets, variance=variance)
+
+
+@torch.no_grad()
+def raw_residual_scores(model, regulators, targets):
+    """Unnormalized decoder squared residual score per target gene."""
+    return gene_residual_scores(model, regulators, targets, variance=1.0)
 
 
 def fit_reference(model, targets, regulators, *, steps, learning_rate, seed,

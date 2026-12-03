@@ -1,4 +1,5 @@
 """Register four corrected source fits; reuse matching control diagnostics."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -10,7 +11,9 @@ from smallregnet.provenance import sha256,json_once
 
 
 def main():
-    config_file=ROOT/'configs/n35_pilot_candidate_v4.json'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config', type=Path, default=ROOT/'configs/n35_pilot_candidate_v4.json')
+    config_file = parser.parse_args().config.resolve()
     cfg=json.loads(config_file.read_text());records={}
     node_index=json.loads((ROOT/cfg['node_index']).read_text())
     for key,directory in cfg['reference_checkpoint_candidates'].items():
@@ -49,7 +52,8 @@ def main():
                       'training_code_sha256':meta['code_sha256'],
                       'source_patients':meta['patients']}
     index={'reference_training':cfg['reference_training'],'node_index_sha256':sha256(ROOT/cfg['node_index']),
-           'scope':'normal-reference fits only; matching control diagnostics reused without retraining',
+           'scope': ('normal-reference fits using the pairs-cap priors' if 'inference_recipe' in cfg else
+                     'normal-reference fits only; matching control diagnostics reused without retraining'),
            'records':records}
     json_once(ROOT/cfg['reference_checkpoint_index'],index)
     print('Registered four corrected source references; no adaptation performed.')

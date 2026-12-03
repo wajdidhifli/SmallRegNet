@@ -1,16 +1,55 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "smallregnet"
 version = "0.1.0"
-description = "Auditable same-tissue small-cohort regulatory network adaptation study"
+description = "Prior-guided conditional VAE framework for gene regulatory network adaptation in small transcriptomic cohorts"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.24,<3", "pandas>=2", "scipy>=1.10", "scikit-learn>=1.3"]
+authors = [
+  { name = "Wajdi Dhifli", email = "wajdi.dhifli@univ-lille.fr" },
+  { name = "Ali Assi", email = "ali.assi@rit.edu" },
+  { name = "Allan De Clercq", email = "allan.de-clercq@chu-lyon.fr" },
+  { name = "Quentin Kalinka", email = "q.kalinka@genesdiffusion.com" },
+  { name = "Nour Elislem Karabadji", email = "n.karabadji@ensti-annaba.dz" },
+  { name = "Mohamed Elati", email = "mohamed.elati@univ-lille.fr" },
+]
+keywords = [
+  "gene-regulatory-networks",
+  "variational-autoencoder",
+  "transfer-learning",
+  "transcriptomics",
+  "bioinformatics",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "numpy>=1.24,<3",
+  "pandas>=2",
+  "scipy>=1.10",
+  "scikit-learn>=1.3",
+  "torch>=2.2",
+]
 
 [project.optional-dependencies]
-models = ["torch>=2.2"]
+inference = ["pyhlicorn>=0.1.3"]
+dev = ["pytest>=8", "build>=1", "twine>=5"]
+
+[project.urls]
+Homepage = "https://github.com/wajdidhifli/SmallRegNet"
+Repository = "https://github.com/wajdidhifli/SmallRegNet"
+Issues = "https://github.com/wajdidhifli/SmallRegNet/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -4,7 +4,7 @@ Definitions are proposed for WP1 review, not a silently approved protocol.
 Matrices are target x TF; targets and TFs are disjoint, so no self edges.
 """
 import numpy as np
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 
 def _pair(a, b):
@@ -45,3 +45,17 @@ def prediction_nmse(regulators, targets, weights, reference_target_variance):
     if v.shape != (x.shape[1],) or np.any(v <= 0) or any(not np.isfinite(a).all() for a in [r,x,w,v]):
         raise ValueError('Finite expression/weights and positive source variances required')
     return float(np.mean((x-r@w.T)**2/v))
+
+def edge_ranking_summary(weights, labels, k):
+    """Global AP, AUROC and expected precision under uniform tie resolution at K."""
+    labels = np.asarray(labels, dtype=bool).ravel()
+    scores = np.abs(np.asarray(weights)).ravel()
+    if scores.shape != labels.shape or not 0 < k <= scores.size:
+        raise ValueError('Expected aligned edge scores and an attainable edge budget')
+    cut = np.partition(scores, len(scores)-k)[-k]
+    above, tied = scores > cut, scores == cut
+    precision = (labels[above].sum() + (k-above.sum())*labels[tied].mean())/k
+    defined = labels.any() and not labels.all()
+    return dict(ap=float(average_precision_score(labels, scores)) if defined else None,
+                auroc=float(roc_auc_score(labels, scores)) if defined else None,
+                precision_k=float(precision), prevalence=float(labels.mean()), k=k)

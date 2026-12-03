@@ -1,10 +1,12 @@
 """Narrow I/O adapter for the pinned official 2018 NetREX source.
 
-No solver equations are replaced. Upstream code stays external and unmodified.
+Upstream code stays external and unmodified. An opt-in path reuses the TF Gram matrix.
 This module does not run a study experiment when imported.
 """
 import importlib.util
 from pathlib import Path
+import sys
+from types import SimpleNamespace
 import warnings
 import numpy as np
 import pandas as pd
@@ -22,7 +24,16 @@ def rank_scores(ranks):
     return scores
 
 
-def load_adapter(upstream_path):
+def palm_a_tf_gram(model):
+    gram = model.S.T.dot(model.S)
+    dk = np.linalg.norm(gram, 'fro')
+    updated = model.A - (1. / dk) * (gram.dot(model.A) - model.S.T.dot(model.ExpMat))
+    updated = (1. / (1 + 2 * model.mu / dk)) * updated
+    model.A = (np.multiply(np.abs(updated) <= model.Abound, updated)
+               + np.multiply(np.abs(updated) > model.Abound, np.sign(updated) * model.Abound))
+
+
+def load_adapter(upstream_path, *, tf_gram=False):
     upstream_path=Path(upstream_path)
     if sha256(upstream_path)!=UPSTREAM_SHA256:
         raise ValueError('NetREX upstream source does not match reviewed commit')
@@ -30,6 +41,19 @@ def load_adapter(upstream_path):
     module=importlib.util.module_from_spec(spec)
     # Do not inherit upstream's global warnings.filterwarnings('ignore').
     with warnings.catch_warnings(): spec.loader.exec_module(module)
+
+    progressbar = module.progressbar
+
+    def progress_bar(*args, **kwargs):
+        # A reused worker opens a fresh redirected log for each candidate.
+        # Bind the current stream instead of progressbar2's cached default.
+        kwargs.setdefault('fd', sys.stderr)
+        return progressbar.ProgressBar(*args, **kwargs)
+
+    module.progressbar = SimpleNamespace(
+        ProgressBar=progress_bar, Bar=progressbar.Bar,
+        Percentage=progressbar.Percentage, ETA=progressbar.ETA,
+    )
 
     class NetREXIO(module.NetREX):
         def ReadinExp(self, filename):
@@ -62,6 +86,8 @@ def load_adapter(upstream_path):
             self.ExistEdge=(values!=0).astype(float)
             self.NumTF=frame.shape[1]
 
+    if tf_gram:
+        NetREXIO.PALM_A = palm_a_tf_gram
     return NetREXIO
 
 
@@ -77,6 +103,7 @@ def fit_candidate(expression, prior_support, *, upstream_path, workdir,
     Immutable input/log/rank/prediction files and solver provenance are retained.
     """
     import contextlib
+    import os
     import time
     import traceback
     from .provenance import json_once
@@ -106,7 +133,8 @@ def fit_candidate(expression, prior_support, *, upstream_path, workdir,
             raise ValueError('Visible gene order differs from training weights')
         if set(validation_visible.index) & set(expression.columns):
             raise ValueError('Validation patients overlap training patients')
-    adapter = load_adapter(upstream_path)
+    tf_gram = os.environ.get('SMALLREGNET_NETREX_TF_GRAM') == '1'
+    adapter = load_adapter(upstream_path, tf_gram=tf_gram)
     destination = Path(workdir)
     destination.mkdir(parents=True, exist_ok=False)
     expression.to_csv(destination/'expression.tsv', sep='\t', header=False)
@@ -118,6 +146,7 @@ def fit_candidate(expression, prior_support, *, upstream_path, workdir,
         'wrapper_sha256': sha256(Path(__file__)),
         'validation_code_sha256': sha256(Path(__file__).parent/'validation.py'),
         'upstream_sha256': sha256(upstream_path), 'seed': seed,
+        'palm_a_kernel': 'tf_gram' if tf_gram else 'upstream',
         'retention': retention, 'total_edge_ratio': total_edge_ratio, 'iterations': iterations,
         'native_bootstraps': 2, 'mu': 1., 'kappa': 1., 'xi': .4, 'Sbound': 1., 'Abound': 1.,
         'inputs': {p.name: sha256(p) for p in destination.iterdir() if p.is_file()},

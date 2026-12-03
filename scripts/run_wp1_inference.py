@@ -25,7 +25,7 @@ from smallregnet.network_inputs import project_best_candidates
 def now():return datetime.now(timezone.utc).isoformat()
 
 
-def verify_snapshot(allow_record=False,provenance_path=None):
+def verify_frozen_inputs():
     paths=['configs/wp1_v2.json','manifests/wp1_v2/freeze_index.json','docs/wp1_v2/diagnostic_plan.json']
     for name in paths:
         committed=subprocess.check_output(['git','show','HEAD:'+name],cwd=ROOT)
@@ -40,10 +40,16 @@ def verify_snapshot(allow_record=False,provenance_path=None):
     if sha256(ROOT/paths[0])!=index['config_sha256']:raise ValueError('Config hash differs from manifest freeze')
     for name,digest in index['files'].items():
         if sha256(ROOT/name)!=digest:raise ValueError(f'Changed manifest: {name}')
+    return cfg,index
+
+
+def verify_snapshot(allow_record=False,provenance_path=None):
+    cfg,index=verify_frozen_inputs()
     prov_file=Path(provenance_path) if provenance_path else (ROOT/'docs/wp1/software_provenance.json')
     expected=json.loads(prov_file.read_text())['pyhlicorn']
     if cfg['pyhlicorn']['commit']!=expected['commit']:raise ValueError('Unreviewed pyHLicorn commit')
-    installed=Path(importlib.metadata.distribution('pyhlicorn').locate_file('pyhlicorn'))
+    import pyhlicorn
+    installed=Path(pyhlicorn.__file__).resolve().parent
     for row in expected['files']:
         p=installed/Path(row['file']).relative_to('pyhlicorn')
         if sha256(p)!=row['installed_sha256']:raise ValueError(f'Installed pyHLicorn changed: {p}')

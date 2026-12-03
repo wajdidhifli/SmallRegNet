@@ -1,0 +1,82 @@
+{
+  "adaptation": {
+    "adaptive_gamma": 0.5,
+    "allow_new_edges": true,
+    "anchor": "untouched pyHLicorn normal prior projected to fixed reference nodes",
+    "anchor_family": "L2",
+    "epsilon": 1e-08,
+    "fixed_preset_strength_scale": 0.1,
+    "frozen_future_strength_grid": [
+      0.0001,
+      0.001,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "gene_score": "full_predictive_variance",
+    "gene_variance": "learned_observation_variance + prior_std_squared * sum_TF(masked_trained_decoder_weight_squared)",
+    "scoring_path": "measured",
+    "simple_residual_normalization": "raw_residual_in_source_standardized_units_no_VAE_parameters",
+    "z_threshold": 0.5
+  },
+  "evaluation": "descriptive follow-up on previously evaluated pools; no confirmatory inference",
+  "inference_recipe": "configs/wp1_pairs_cap_v1.json",
+  "inference_recipe_sha256": "a011ab03939de086eb26677129967323ca311060131be8f8c8f8fafb02d786db",
+  "methods": [
+    "PRIOR",
+    "HLICORN_TARGET_ONLY",
+    "NETREX2018",
+    "SIMPLE_RESIDUAL_SELECT",
+    "UNGATED_ADAPTER",
+    "SMALLREGNET"
+  ],
+  "netrex": {
+    "bootstrap_count": 2,
+    "fixed_preset_retention": 0.75,
+    "fixed_preset_total_edge_ratio": 1.2,
+    "future_retention_grid": [
+      0.6,
+      0.75,
+      0.9
+    ],
+    "future_total_edge_grid": [
+      1.0,
+      1.2,
+      1.5
+    ],
+    "iterations": 1000,
+    "mandatory": true,
+    "ranking": "native bootstrap ranking and consensus; inverse positive rank for AP",
+    "seed": 20261118,
+    "source": "external/netrex/NetREX.py"
+  },
+  "node_index": "manifests/adaptation_pairs_cap_v1/index.json",
+  "reference_checkpoint_candidates": {
+    "BRCA/main": "outputs/reference_pairs_cap_v1/BRCA/main/attempt_01",
+    "BRCA/normal_control": "outputs/reference_pairs_cap_v1/BRCA/normal_control/attempt_01",
+    "LUAD/main": "outputs/reference_pairs_cap_v1/LUAD/main/attempt_01",
+    "LUAD/normal_control": "outputs/reference_pairs_cap_v1/LUAD/normal_control/attempt_01"
+  },
+  "reference_checkpoint_index": "manifests/reference_pairs_cap_v1/index.json",
+  "reference_training": {
+    "beta": "linear from 0 to 1 across first 200 steps, then 1",
+    "device": "cpu",
+    "dtype": "float32",
+    "encoder_mode": "free",
+    "initial_observation_std": 0.1,
+    "learning_rate": 0.001,
+    "model": "ReferenceVAE",
+    "noise_optimizer": "profiled_mle",
+    "prior_std": 0.31622776601683794,
+    "seed": 20261118,
+    "steps": 10000,
+    "torch_threads": 4,
+    "training_pool": "normal_reference for main; normal_control_reference for controls",
+    "vae_estimator": "analytic"
+  },
+  "version": "n35-pairs-cap-followup-v1"
+}

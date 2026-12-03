@@ -22,7 +22,7 @@ def registered_reference(root, config, key):
     if sha256(root/record['source_config']) != started['config_sha256']:
         raise ValueError('Original checkpoint source configuration changed')
     tissue,study=key.split('/')
-    nodes=root/'manifests/adaptation_v1'/tissue/study/'nodes.json'
+    nodes=(root/config['node_index']).parent/tissue/study/'nodes.json' if 'inference_recipe' in config else root/'manifests/adaptation_v1'/tissue/study/'nodes.json'
     if sha256(nodes) != started['node_manifest_sha256']:
         raise ValueError('Checkpoint belongs to different source nodes')
     success=json.loads((folder/'success.json').read_text())

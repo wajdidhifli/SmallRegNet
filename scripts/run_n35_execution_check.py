@@ -24,7 +24,8 @@ from smallregnet.pilot import internal_controls
 from smallregnet.reference_registry import registered_reference
 from smallregnet.netrex import fit_candidate
 from smallregnet.network_inputs import project_best_candidates
-from run_wp1_inference import verify_snapshot
+from smallregnet.pairs_cap import SAMPLE_SIZES, draw_key, draw_plan
+from run_wp1_inference import verify_snapshot, verify_frozen_inputs
 
 
 def require_approval(path, config_path, required_scope='N35_first_draw_execution_check'):
@@ -65,35 +66,47 @@ def main():
     parser.add_argument('--approval', type=Path)
     parser.add_argument('--tuned-selection',type=Path,help='Completed seed1001 tuning attempt directory; refit selected settings on all35 patients')
     parser.add_argument('--controls-only',action='store_true',help='Bounded four-internal-method execution smoke; no external fits or evaluation')
+    parser.add_argument('--pairs-cap',action='store_true',help='Refit using the registered pairs-cap networks')
+    parser.add_argument('--n', type=int, choices=SAMPLE_SIZES, default=35)
+    parser.add_argument('--omit-target-only', action='store_true')
     args = parser.parse_args()
-    config_file = ROOT/'configs/n35_pilot_candidate_v4.json'
+    if args.omit_target_only and (not args.pairs_cap or args.n not in (5, 10, 20, 50, 100)):
+        parser.error('The runtime amendment only applies to N=5/10/20/50/100 pairs-cap refits')
+    if args.n != 35 and not args.pairs_cap:
+        parser.error('Smaller draws use the pairs-cap workflow')
+    if args.pairs_cap and (args.controls_only or args.tuned_selection is None):
+        parser.error('--pairs-cap requires a tuned selection and all comparators')
+    config_file = ROOT/'configs'/('n35_pairs_cap_followup_v1.json' if args.pairs_cap else 'n35_pilot_candidate_v4.json')
     scope='N35_A_refit' if args.tuned_selection is not None else ('N35_internal_controls_smoke' if args.controls_only else 'N35_first_draw_execution_check')
     authorization=require_approval(args.approval, config_file,scope)
-    if args.seed not in authorization.get('allowed_seeds',[1001]):
+    if (args.seed not in authorization.get('allowed_seeds',[1001])
+            or args.n not in authorization.get('allowed_sizes', [35])
+            or ('allowed_draws' in authorization and
+                [args.tissue, args.study, args.n, args.seed] not in authorization['allowed_draws'])):
         raise ValueError('Requested draw outside this execution authorization')
     selected=None
     if args.tuned_selection is not None:
         from smallregnet.refitting import verified_selection
-        selected=verified_selection(args.tuned_selection,config_file,args.tissue,args.study,args.seed)
+        selected=verified_selection(args.tuned_selection,config_file,args.tissue,args.study,args.seed,n=args.n)
     cfg = json.loads(config_file.read_text())
-    if args.study=='normal_control' and args.seed!=1001:
+    if args.n == 35 and args.study=='normal_control' and args.seed!=1001:
         raise ValueError('N35 controls reuse seed1001; other seeds have identical donors')
     if args.tuned_selection is None and args.seed!=1001:
         raise ValueError('Non-first draws require verified tuning selections')
     if cfg['adaptation']['gene_score'] != 'full_predictive_variance':
         raise ValueError('Runner requires the approved predictive-variance scoring contract')
-    inference, frozen = verify_snapshot()
-    plan_file=ROOT/('docs/wp1_v2/n35_target_only_plan_v1.json' if args.seed==1001 else f'docs/wp1_v2/n35_target_only_plan_seed{args.seed}_v1.json')
+    inference, frozen = verify_frozen_inputs() if args.pairs_cap else verify_snapshot()
+    plan_file=draw_plan(ROOT, args.n, args.seed)
     import hashlib
     committed_plan = subprocess.check_output(['git','show','HEAD:docs/wp1_v2/n35_target_only_plan_v1.json'],cwd=ROOT)
-    if args.seed==1001 and hashlib.sha256(committed_plan).hexdigest() != sha256(plan_file):
+    if args.n == 35 and args.seed==1001 and hashlib.sha256(committed_plan).hexdigest() != sha256(plan_file):
         raise ValueError('Target-only plan must be committed and unchanged')
     plan = json.loads(plan_file.read_text())
     if plan['inference_config_sha256'] != sha256(ROOT/'configs/wp1_v2.json'):
         raise ValueError('Target-only inference configuration changed')
     job = next(j for j in plan['jobs'] if (j['tissue'],j['study']) == (args.tissue,args.study))
-    expected=ROOT/'manifests/wp1_v2'/args.tissue/('draws' if args.study=='main' else 'normal_draws')/f'N35_seed{args.seed}.csv'
-    if (job['seed']!=args.seed or job['N']!=35 or (ROOT/job['manifest']).resolve()!=expected.resolve()
+    expected=ROOT/'manifests/wp1_v2'/args.tissue/('draws' if args.study=='main' else 'normal_draws')/f'N{args.n}_seed{args.seed}.csv'
+    if (job['seed']!=args.seed or job['N']!=args.n or (ROOT/job['manifest']).resolve()!=expected.resolve()
             or sha256(expected)!=frozen['files'][str(expected.relative_to(ROOT))]):
         raise ValueError('Target job does not match the frozen requested draw')
     inputs = ROOT/job['inputs']
@@ -102,7 +115,7 @@ def main():
             raise ValueError('Changed prepared target-only input')
     if sha256(ROOT/job['manifest']) != job['manifest_sha256']:
         raise ValueError('Changed target draw')
-    nodes_file = ROOT/'manifests/adaptation_v1'/args.tissue/args.study/'nodes.json'
+    nodes_file = (ROOT/cfg['node_index']).parent/args.tissue/args.study/'nodes.json'
     node_index = json.loads((ROOT/cfg['node_index']).read_text())
     if sha256(nodes_file) != node_index['records'][f'{args.tissue}/{args.study}/prior']['sha256']:
         raise ValueError('Changed node manifest')
@@ -139,16 +152,23 @@ def main():
     torch.set_num_threads(model_settings['torch_threads'])
     if args.attempt < 1:
         raise ValueError('Positive attempt required')
+    cached = None
+    if args.pairs_cap and not args.omit_target_only:
+        from smallregnet.pairs_cap import cached_network
+        cached = cached_network(ROOT, cfg, args.tissue, args.study, draw_key(args.n, args.seed), job)
     series='n35_refits_v1' if selected is not None else ('n35_controls_smoke_v1' if args.controls_only else 'n35_execution_v1')
+    if args.pairs_cap:series='n35_pairs_cap_refits_v1'
     dest=ROOT/'outputs'/series/args.tissue/args.study
-    if selected is not None:dest=dest/f'seed{args.seed}'
+    if selected is not None:dest=dest/draw_key(args.n, args.seed)
     dest=dest/f'attempt_{args.attempt:02d}'
     dest.mkdir(parents=True, exist_ok=False)
     json_once(dest/'started.json', {'scope':'controls_smoke_only' if args.controls_only else 'first_draw_execution_only_no_silver_or_E_evaluation',
         'config_sha256': sha256(config_file), 'approval_sha256': sha256(args.approval),
         'reference_checkpoint_sha256': sha256(reference/'model.pt'), 'target_job': job,
         'commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        'seed':args.seed, 'N':35, 'tuning_selection_sha256':sha256(args.tuned_selection/'selection.json') if selected is not None else None})
+        'target_only_omitted_for_runtime': args.omit_target_only,
+        'cached_target_only': cached[1] if cached is not None else None,
+        'seed':args.seed, 'N':args.n, 'tuning_selection_sha256':sha256(args.tuned_selection/'selection.json') if selected is not None else None})
     start = time.monotonic()
     try:
         with (dest/'execution.log').open('x', buffering=1) as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
@@ -179,27 +199,32 @@ def main():
                 total_edge_ratio=selected['netrex_setting'][1] if selected is not None else external['fixed_preset_total_edge_ratio'],
                 iterations=external['iterations'], seed=external['seed'])
             pd.DataFrame(native['scores'], index=prior.index,columns=prior.columns).to_csv(dest/'NETREX2018.csv')
-            print('NetREX refit complete; starting full target-only pyHLicorn. See target_only_native/cli.log.',file=sys.__stdout__,flush=True)
-            params = inference['pyhlicorn']
-            raw = dest/'target_only_native'; raw.mkdir()
-            executable = shutil.which('pyhlicorn')
-            if executable is None:
-                raise FileNotFoundError('Pinned pyhlicorn CLI not installed')
-            command = [executable,'--expr',str(inputs/'expression.csv'),'--disc',str(inputs/'discrete.csv'),
-                '--tf',str(inputs/'tfs.txt'),'--targets',str(inputs/'targets.txt'),
-                '--min-gene-support',str(params['min_gene_support']),'--min-coreg-support',str(params['min_coreg_support']),
-                '--max-coreg',str(params['max_coreg']),'--search-thresh',str(params['search_thresh']),
-                '--n-grn',str(params['n_grn']),'--n-jobs',str(params['n_jobs']),'--memory-budget',params['memory_budget'],
-                '--out-csv',str(raw/'models.csv'),'--out-json',str(raw/'network.json.gz'),'--compact-json']
-            json_once(raw/'command.json', command)
-            with (raw/'cli.log').open('x') as cli_log:
-                subprocess.run(command,cwd=ROOT,stdout=cli_log,stderr=subprocess.STDOUT,check=True)
-            with gzip.open(raw/'network.json.gz','rt') as handle:
-                models = json.load(handle)['GRN']
-            full = project_best_candidates(models,(inputs/'targets.txt').read_text().splitlines(),
-                                            (inputs/'tfs.txt').read_text().splitlines())
-            full.to_csv(raw/'full_universe_weights.csv')
-            project_nodes(full,nodes).to_csv(dest/'HLICORN_TARGET_ONLY.csv')
+            if cached is not None:
+                full = pd.read_csv(cached[0], index_col=0)
+                print('NetREX refit complete. Reusing the verified target-only network.',file=sys.__stdout__,flush=True)
+            elif not args.omit_target_only:
+                print('NetREX refit complete; starting full target-only pyHLicorn. See target_only_native/cli.log.',file=sys.__stdout__,flush=True)
+                params = inference['pyhlicorn']
+                raw = dest/'target_only_native'; raw.mkdir()
+                executable = shutil.which('pyhlicorn')
+                if executable is None:
+                    raise FileNotFoundError('Pinned pyhlicorn CLI not installed')
+                command = [executable,'--expr',str(inputs/'expression.csv'),'--disc',str(inputs/'discrete.csv'),
+                    '--tf',str(inputs/'tfs.txt'),'--targets',str(inputs/'targets.txt'),
+                    '--min-gene-support',str(params['min_gene_support']),'--min-coreg-support',str(params['min_coreg_support']),
+                    '--max-coreg',str(params['max_coreg']),'--search-thresh',str(params['search_thresh']),
+                    '--n-grn',str(params['n_grn']),'--n-jobs',str(params['n_jobs']),'--memory-budget',params['memory_budget'],
+                    '--out-csv',str(raw/'models.csv'),'--out-json',str(raw/'network.json.gz'),'--compact-json']
+                json_once(raw/'command.json', command)
+                with (raw/'cli.log').open('x') as cli_log:
+                    subprocess.run(command,cwd=ROOT,stdout=cli_log,stderr=subprocess.STDOUT,check=True)
+                with gzip.open(raw/'network.json.gz','rt') as handle:
+                    models = json.load(handle)['GRN']
+                full = project_best_candidates(models,(inputs/'targets.txt').read_text().splitlines(),
+                                                (inputs/'tfs.txt').read_text().splitlines())
+                full.to_csv(raw/'full_universe_weights.csv')
+            if not args.omit_target_only:
+                project_nodes(full,nodes).to_csv(dest/'HLICORN_TARGET_ONLY.csv')
         json_once(dest/'success.json', {'seconds':time.monotonic()-start,'metrics_computed':False,
              'output_hashes':{str(p.relative_to(dest)):sha256(p) for p in dest.rglob('*') if p.is_file()}})
         print('All-method first-draw execution complete; no evaluation:',dest)

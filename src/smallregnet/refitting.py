@@ -5,7 +5,7 @@ from .provenance import sha256
 from .pilot import internal_controls
 
 
-def verified_selection(directory,config_file,tissue,study,seed=1001):
+def verified_selection(directory,config_file,tissue,study,seed=1001,*,n=35):
     directory=Path(directory)
     started=json.loads((directory/'started.json').read_text())
     success=json.loads((directory/'success.json').read_text())
@@ -13,7 +13,7 @@ def verified_selection(directory,config_file,tissue,study,seed=1001):
         raise ValueError('Changed tuning selection')
     job=started['job']
     if (started['config_sha256']!=sha256(config_file) or job['tissue']!=tissue
-            or job['study']!=study or job['seed']!=seed or job['N']!=35):
+            or job['study']!=study or job['seed']!=seed or job['N']!=n):
         raise ValueError('Tuning selection belongs to another config/cohort/draw')
     return json.loads((directory/'selection.json').read_text())
 

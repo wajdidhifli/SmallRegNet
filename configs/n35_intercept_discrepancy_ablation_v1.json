@@ -1,0 +1,10 @@
+{
+  "frozen_protocol": "configs/n35_pairs_cap_followup_v1.json",
+  "archive": "outputs/final_intercept_validation_v1",
+  "n": 35,
+  "seeds": [1001, 1002, 1003, 1004],
+  "expected_mean_nAP": {"BRCA": "0.03040", "LUAD": "0.04434"},
+  "validation_seed": 20261118,
+  "thresholds": [0.000001, 0.0001, 0.01],
+  "output": "outputs/n35_intercept_discrepancy_ablation_v1"
+}

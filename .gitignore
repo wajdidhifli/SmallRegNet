@@ -4,6 +4,12 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .venv*/
+build/
+dist/
+.coverage
+htmlcov/
+*.zip
+
 legacy/
 data/raw/*
 data/processed/*
@@ -11,6 +17,9 @@ outputs/
 external/
 docs/audit/
 docs/wp1/*download.log
+manuscript/
+smallregnet_launch_v4_1/
+performance/EXPORT_README.md
 
 development/
 performance/results/*.prof

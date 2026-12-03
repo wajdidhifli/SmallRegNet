@@ -1,0 +1,22 @@
+{
+  "status": "new_network_preparation",
+  "previous_evaluation": "outputs/n35_pilot_evaluation_v1",
+  "scope": "Follow-up to the earlier pilot with the same frozen patient and feature inputs",
+  "tissues": ["BRCA", "LUAD"],
+  "freeze_index": "manifests/wp1_v2/freeze_index.json",
+  "pyhlicorn_version": "0.1.3",
+  "cutoff_ties": "signed_pearson_cap",
+  "cli_options": {
+    "min-gene-support": 0.1,
+    "min-coreg-support": 0.2,
+    "max-coreg": 2,
+    "n-jobs": 8,
+    "search-thresh": 0.3333333333333333,
+    "n-grn": 100,
+    "memory-budget": "16GB"
+  },
+  "raw_outputs": "outputs/pyhlicorn_013_cutoff_cap_v1_pairs_full",
+  "projected_networks": "outputs/pyhlicorn_pairs_cap_networks_v1",
+  "first_registered_network": "BRCA/normal_control/seed1001/attempt_01",
+  "interpretation": "Follow-up using previously evaluated patient pools. Report separately from the original pilot."
+}

@@ -1,0 +1,31 @@
+{
+  "inference_recipe_sha256": "a011ab03939de086eb26677129967323ca311060131be8f8c8f8fafb02d786db",
+  "records": {
+    "BRCA/main/prior": {
+      "manifest": "manifests/adaptation_pairs_cap_v1/BRCA/main/nodes.json",
+      "regulators": 915,
+      "sha256": "2c65c0c7394f7feda60b74e4ba880f6fd3cfe496dab2656547ff65dd0e6ce4de",
+      "targets": 1983
+    },
+    "BRCA/normal_control/prior": {
+      "manifest": "manifests/adaptation_pairs_cap_v1/BRCA/normal_control/nodes.json",
+      "regulators": 1023,
+      "sha256": "6b0ff73306a354ed931e58d20a6faa27c029d06251d9a35f4548947a0874e6d7",
+      "targets": 1962
+    },
+    "LUAD/main/prior": {
+      "manifest": "manifests/adaptation_pairs_cap_v1/LUAD/main/nodes.json",
+      "regulators": 628,
+      "sha256": "445280786cb5ab4ca6f6e8a6a6ae4a80e53f241e1ac418099b618fb1090c2025",
+      "targets": 1912
+    },
+    "LUAD/normal_control/prior": {
+      "manifest": "manifests/adaptation_pairs_cap_v1/LUAD/normal_control/nodes.json",
+      "regulators": 631,
+      "sha256": "2a07f6f4d54f2bd12adaa5e0e76f2264fe7750fa556448bce8c705cce4c4d59e",
+      "targets": 1939
+    }
+  },
+  "scope": "PI-agreed reference-supported nodes; not authorization for comparison runs",
+  "support_rule": "abs(prior coefficient)>1e-6, matching existing metric support convention"
+}

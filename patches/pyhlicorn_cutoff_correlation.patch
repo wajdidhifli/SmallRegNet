@@ -1,0 +1,140 @@
+--- a/pyhlicorn/core/oneGeneHlicorn.py
++++ b/pyhlicorn/core/oneGeneHlicorn.py
+@@ -1,4 +1,5 @@
+ """Exact target screening, native pair scoring, and fitting of ranked models."""
++import os
+ import numpy as np
+ import pandas as pd
+ from ..during_inference import __eand, Linear_Regression
+@@ -141,7 +142,8 @@
+     del act_exp, rep_exp
+     rep_values[rep_values == 1] = 2
+     iact, irep = select_disjoint(act_values, act_groups, rep_values, rep_groups,
+-                                gene_disc_arr, nGRN, diagnostics=diagnostics)
++                                gene_disc_arr, nGRN, diagnostics=diagnostics,
++                                continuous_target=Y if os.environ.get('SMALLREGNET_PYHLICORN_CAP_TIES') == '1' else None)
+     if diagnostics is not None:
+         diagnostics.update(candidates=total, multi_candidates=multi,
+                            act_conjunction_checks=act_checked, rep_conjunction_checks=rep_checked,
+--- a/pyhlicorn/during_inference/__comblicorn.py
++++ b/pyhlicorn/during_inference/__comblicorn.py
+@@ -97,8 +97,8 @@
+ 
+ 
+ def select_disjoint(co_act_exp, act_groups, co_rep_exp, rep_groups,
+-                    gene_disc_exp, nGRN, block_pairs=262144, diagnostics=None):
+-    """Exact min-rank selection with bounded scoring buffers and all boundary ties.
++                    gene_disc_exp, nGRN, block_pairs=262144, diagnostics=None, *, continuous_target=None):
++    """Bounded min-rank selection, optionally capping cutoff ties by Pearson r.
+ 
+     Two passes reuse the validated native kernel. The first accumulates an
+     integer total-error histogram; the second retrieves selected indices in
+@@ -147,16 +147,58 @@
+         if len(eligible):
+             cutoff = int(eligible[-1])
+     selected_a, selected_r = [], []
++    limit = 1 if nGRN is None else nGRN
++    slots = int(limit - prior[cutoff]) if cutoff >= 0 else 0
++    overflow = cutoff >= 0 and continuous_target is not None and histogram[cutoff] > slots
++    best_scores = np.empty(0)
++    best_a = best_r = np.empty(0, dtype=np.int32)
++    if overflow:
++        y = np.asarray(continuous_target, dtype=np.float64).reshape(-1)
++        if y.shape != gene.shape or not np.isfinite(y).all():
++            raise ValueError('Cutoff correlation requires one finite continuous value per sample')
++        y = y - y.mean()
++        y_norm = np.linalg.norm(y)
++        # Keep prediction temporaries bounded even if a whole block ties.
++        chunk = max(1, (8 * 1024**2) // (samples * 16))
+     if cutoff >= 0:
+         for errors, ia, ir, i, j in ([small] if small is not None else blocks()):
+-            keep = errors <= cutoff
++            keep = errors < cutoff if overflow else errors <= cutoff
+             if np.any(keep):
+                 selected_a.append(ia[keep] + i)
+                 selected_r.append(ir[keep] + j)
++            if not overflow:
++                continue
++            tied = np.flatnonzero(errors == cutoff)
++            for start in range(0, len(tied), chunk):
++                idx = tied[start:start+chunk]
++                a, r = ia[idx]+i, ir[idx]+j
++                prediction = np.clip(act[a] - rep[r], -1, 1)
++                # Sum y is zero. For ternary predictions, sum of squares is
++                # the number of nonzero states, and centering needs no matrix.
++                sums = prediction.sum(axis=1, dtype=np.float64)
++                centered_ss = np.count_nonzero(prediction, axis=1) - sums*sums/samples
++                denom = np.sqrt(np.maximum(centered_ss, 0)) * y_norm
++                scores = np.full(len(idx), -np.inf)
++                dot = np.einsum('ij,j->i', prediction, y, optimize=False)
++                np.divide(dot, denom, out=scores, where=denom > 0)
++                scores = np.concatenate((best_scores, scores))
++                a = np.concatenate((best_a, a))
++                r = np.concatenate((best_r, r))
++                order = np.lexsort((r, a, -scores))[:slots]
++                best_scores, best_a, best_r = scores[order], a[order], r[order]
++        if overflow:
++            selected_a.append(best_a)
++            selected_r.append(best_r)
+     ia = np.concatenate(selected_a) if selected_a else np.empty(0, dtype=np.int32)
+     ir = np.concatenate(selected_r) if selected_r else np.empty(0, dtype=np.int32)
++    if overflow:
++        # Preserve the original iteration order for continuous-model fitting.
++        order = np.lexsort((ir, ia))
++        ia, ir = ia[order], ir[order]
+     if diagnostics is not None:
+-        diagnostics.update(scored_valid_pairs=valid, selected_pairs=len(ia),
++        diagnostics.update(cutoff_ties=int(histogram[cutoff]) if cutoff >= 0 else 0,
++                           cutoff_cap_applied=bool(overflow),
++                           scored_valid_pairs=valid, selected_pairs=len(ia),
+                            pair_scoring_block_limit=block_pairs,
+                            selection_error_cutoff=cutoff,
+                            pair_scoring_passes=2 if cutoff >= 0 and small is None else 1)
+--- /dev/null
++++ b/tests/test_cutoff_correlation.py
+@@ -0,0 +1,45 @@
++import importlib
++import numpy as np
++import pytest
++
++kernel = importlib.import_module('pyhlicorn.during_inference.__comblicorn')
++
++
++@pytest.mark.parametrize('block', [1, 5, 17, 1000])
++def test_streamed_cap_matches_exhaustive_primary_and_signed_pearson_order(block):
++    rng = np.random.default_rng(45)
++    n = 11
++    a = rng.integers(-1, 2, size=(16, n), dtype=np.int32)
++    r = rng.choice(np.array([-1, 0, 2], np.int32), size=(14, n))
++    a[-1] = r[-1] = 0
++    acts = [[i] for i in range(15)] + [[]]
++    reps = [[i] for i in range(13)] + [[]]
++    gene = rng.integers(-1, 2, n, dtype=np.int32)
++    y = rng.normal(size=n)
++    errors, ai, ri = kernel.score_disjoint(a.ravel(), acts, r.ravel(), reps, gene)
++    pairs = list(zip(ai.tolist(), ri.tolist()))
++    def pearson(pair):
++        prediction = np.clip(a[pair[0]]-r[pair[1]], -1, 1)
++        return np.corrcoef(prediction, y)[0, 1] if np.ptp(prediction) else -np.inf
++    for limit in [1, 3, 19, 29, len(pairs)]:
++        expected = sorted(sorted(zip(errors, pairs), key=lambda item: (
++            item[0], -pearson(item[1]), item[1]))[:limit], key=lambda item: item[1])
++        got = kernel.select_disjoint(a.ravel(), acts, r.ravel(), reps, gene, limit, block,
++                                     continuous_target=y)
++        assert list(zip(*got)) == [pair for _, pair in expected]
++
++
++def test_identical_predictions_and_constant_expression_have_deterministic_fallback():
++    a = np.array([[1, 0, -1], [1, 0, -1], [0, 0, 0]], dtype=np.int32)
++    r = np.zeros(3, dtype=np.int32)
++    args = (a.ravel(), [[0], [1], []], r, [[]], a[0], 1)
++    for y in [np.ones(3), np.array([1., 0., -1.])]:
++        got = kernel.select_disjoint(*args, block_pairs=1, continuous_target=y)
++        assert list(zip(*got)) == [(0, 0)]
++    assert list(zip(*kernel.select_disjoint(*args))) == [(0, 0), (1, 0)]
++
++
++def test_continuous_expression_unused_when_cutoff_group_fits():
++    args = (np.zeros(3, np.int32), [[0]], np.zeros(3, np.int32), [[]],
++            np.zeros(3, np.int32), 1)
++    assert list(zip(*kernel.select_disjoint(*args, continuous_target=[np.nan]))) == [(0, 0)]

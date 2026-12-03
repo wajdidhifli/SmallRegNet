@@ -1,0 +1,5 @@
+{
+  "base_config": "configs/n35_intercept_discrepancy_ablation_v1.json",
+  "sizes": [5, 10, 20, 35, 50, 100],
+  "output": "outputs/uniform_anchor_size_panel_v1"
+}
