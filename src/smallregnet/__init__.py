@@ -3,6 +3,7 @@
 from .adaptation import anchored_l2, select_genes, solve_anchored_weights
 from .metrics import delta_correlation, edge_ranking_summary, normalized_ap, prediction_nmse
 from .model import DEFAULT_STRENGTH_GRID, SmallRegNet, adapt_network
+from .network_inputs import load_pyhlicorn_prior
 from .node_universe import project_nodes, reference_nodes
 from .reference_models import (
     DEFAULT_ENCODER_MODE,
@@ -48,6 +49,7 @@ __all__ = [
     "gene_residual_scores",
     "hidden_gene_indices",
     "linear_warmup_beta_schedule",
+    "load_pyhlicorn_prior",
     "normalized_ap",
     "patient_folds",
     "prediction_nmse",

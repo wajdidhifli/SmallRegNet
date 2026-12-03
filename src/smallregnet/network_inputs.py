@@ -1,4 +1,7 @@
 """Pool-isolated pyHLicorn inputs and deterministic candidate-model projection."""
+import gzip
+import json
+from pathlib import Path
 import numpy as np
 import pandas as pd
 
@@ -63,3 +66,51 @@ def project_best_candidates(records, targets, regulators):
                 if not np.isfinite(value+shared): raise ValueError('Nonfinite output coefficient')
                 w.loc[target,tf]+=float(value)+shared
     return w
+
+
+def _extract_pyhlicorn_records(source):
+    if isinstance(source, (str, Path)):
+        path = Path(source)
+        if path.suffix == '.gz' or str(path).endswith('.json.gz'):
+            with gzip.open(path, 'rt', encoding='utf-8') as handle:
+                payload = json.load(handle)
+        else:
+            with path.open('r', encoding='utf-8') as handle:
+                payload = json.load(handle)
+        if not isinstance(payload, dict) or 'GRN' not in payload:
+            raise ValueError(f'Expected PyHLicorn JSON with a GRN key: {path}')
+        return payload['GRN']
+    if isinstance(source, dict) and 'GRN' in source:
+        return source['GRN']
+    if hasattr(source, 'asdict') and callable(source.asdict):
+        payload = source.asdict()
+        if isinstance(payload, dict) and 'GRN' in payload:
+            return payload['GRN']
+    if isinstance(source, list):
+        return source
+    raise TypeError('Expected a PyHLicorn network.json(.gz) path, dict, Network object, or GRN record list')
+
+
+def load_pyhlicorn_prior(source, *, targets=None, regulators=None):
+    """Load a PyHLicorn GRN (.json, .json.gz, dict, or Network) as a target x TF matrix.
+
+    Projects cooperative regulatory models onto pairwise signed TF-target weights
+    using ``project_best_candidates``. When ``targets`` or ``regulators`` are omitted,
+    unique sorted target and TF identifiers are inferred from the records.
+    """
+    records = _extract_pyhlicorn_records(source)
+    if targets is None:
+        targets_list = sorted({row['Target'] for row in records if row.get('Target') is not None})
+    else:
+        targets_list = list(targets)
+    if regulators is None:
+        reg_set = set()
+        for row in records:
+            for key in ('coact', 'corep'):
+                reg_set.update(row.get(key) or ())
+        regulators_list = sorted(reg_set)
+    else:
+        regulators_list = list(regulators)
+    if not targets_list or not regulators_list:
+        raise ValueError('Nonempty target and regulator universes are required to project a PyHLicorn GRN')
+    return project_best_candidates(records, targets_list, regulators_list)

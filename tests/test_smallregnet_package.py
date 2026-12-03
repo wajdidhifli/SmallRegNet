@@ -13,6 +13,7 @@ from smallregnet import (
     ReferenceVAE,
     SmallRegNet,
     adapt_network,
+    load_pyhlicorn_prior,
     solve_anchored_weights,
 )
 from smallregnet.network_inputs import source_standardized_input
@@ -251,3 +252,109 @@ def test_package_reproduces_manuscript_n35_table2_and_archived_weights():
     assert f"{reproduced_means['LUAD']['gated_vae_intercept']:.5f}" == '0.01972'
     assert f"{reproduced_means['BRCA']['gated_ref_intercept']:.5f}" == '0.01631'
     assert f"{reproduced_means['LUAD']['gated_ref_intercept']:.5f}" == '0.02002'
+
+
+def test_export_network_and_pyhlicorn_json_roundtrip(tmp_path):
+    rng = np.random.default_rng(775)
+    tfs = [f'TF_{j}' for j in range(10)]
+    targets = [f'GENE_{i}' for i in range(8)]
+    w0 = np.zeros((8, 10), dtype=float)
+    w0[0, 0], w0[0, 1] = 0.65, -0.45
+    w0[1, 2], w0[2, 3] = 0.50, -0.35
+    w0[3, 4], w0[4, 5] = 0.40, -0.55
+    prior_df = pd.DataFrame(w0, index=targets, columns=tfs)
+
+    r_ref = pd.DataFrame(rng.normal(size=(30, 10)), columns=tfs)
+    x_ref = pd.DataFrame(r_ref.to_numpy() @ w0.T + rng.normal(scale=0.1, size=(30, 8)), columns=targets)
+    r_adp = pd.DataFrame(rng.normal(size=(9, 10)), index=[f'P{i}' for i in range(9)], columns=tfs)
+    x_adp = pd.DataFrame(
+        r_adp.to_numpy() @ (w0 * 1.15).T + 0.75 + rng.normal(scale=0.1, size=(9, 8)),
+        index=r_adp.index,
+        columns=targets,
+    )
+
+    est = SmallRegNet(scoring='vae', intercept=True, reference_steps=20, warmup_steps=5, strength_grid=(0.01, 0.1))
+    est.fit(prior_df, r_ref, x_ref, r_adp, x_adp)
+
+    exported = est.export_network(tmp_path / 'out', cutoff=1e-6, prefix='tumor')
+    assert set(exported) == {'weights', 'edgelist', 'gene_summary', 'pyhlicorn_json'}
+    assert all(p.is_file() for p in exported.values())
+
+    weights_csv = pd.read_csv(exported['weights'], index_col=0)
+    np.testing.assert_allclose(weights_csv.loc[targets, tfs].to_numpy(), est.weights_, rtol=1e-12, atol=1e-13)
+
+    edges = pd.read_csv(exported['edgelist'])
+    assert list(edges.columns) == ['regulator', 'target', 'weight', 'prior_weight', 'delta', 'direction']
+    assert (edges['weight'].abs() > 1e-6).all()
+    assert np.all(np.diff(edges['weight'].abs()) <= 1e-12)
+    assert set(edges['direction']) <= {'activator', 'repressor'}
+
+    summary = pd.read_csv(exported['gene_summary'])
+    assert list(summary.columns) == [
+        'gene_id', 'intercept', 'discrepancy_score', 'selected',
+        'regularization_strength', 'n_regulators', 'r2', 'rmse',
+    ]
+    assert np.isfinite(summary[['intercept', 'discrepancy_score', 'regularization_strength', 'r2', 'rmse']]).all().all()
+
+    reloaded = load_pyhlicorn_prior(exported['pyhlicorn_json'], targets=targets, regulators=tfs)
+    expected_thr = est.thresholded_weights(1e-6)
+    np.testing.assert_allclose(reloaded.to_numpy(), expected_thr.to_numpy(), rtol=1e-12, atol=1e-13)
+
+    # Also verify SmallRegNet can start directly from an exported PyHLicorn JSON file.
+    est2 = SmallRegNet(scoring='uniform', intercept=True, strength_grid=(0.1,))
+    est2.fit(exported['pyhlicorn_json'], None, None, r_adp, x_adp)
+    assert est2.weights_.shape == (8, 10)
+
+
+def test_to_pyhlicorn_network_compatibility(tmp_path):
+    pyhlicorn_net_mod = pytest.importorskip('pyhlicorn.core.network')
+    Network = pyhlicorn_net_mod.Network
+
+    rng = np.random.default_rng(776)
+    tfs = ['TF_A', 'TF_B', 'TF_C', 'TF_D']
+    targets = ['G_1', 'G_2', 'G_3', 'G_4']
+    w0 = np.array([
+        [0.5, -0.3, 0.0, 0.0],
+        [0.0, 0.4, -0.2, 0.0],
+        [0.3, 0.0, 0.0, -0.6],
+        [0.0, 0.0, 0.0, 0.0],
+    ])
+    prior_df = pd.DataFrame(w0, index=targets, columns=tfs)
+    r_adp = pd.DataFrame(rng.normal(size=(8, 4)), columns=tfs)
+    x_adp = pd.DataFrame(r_adp.to_numpy() @ w0.T + 0.5, columns=targets)
+
+    est = SmallRegNet(scoring='uniform', intercept=True, strength_grid=(0.1,))
+    est.fit_adaptation(r_adp, x_adp, prior_weights=prior_df)
+
+    json_path = est.export_pyhlicorn_json(tmp_path / 'adapted.json.gz', cutoff=1e-6)
+    net_from_obj = est.to_pyhlicorn_network(cutoff=1e-6)
+    net_from_file = Network.load_from_json(str(json_path))
+    assert net_from_file.metadata['target_genes'] == net_from_obj.metadata['target_genes']
+    assert net_from_file.get_regulators('G_1') == {'act': ['TF_A'], 'rep': ['TF_B']}
+    assert set(net_from_file.get_targets('TF_A')['act']) == {'G_1', 'G_3'}
+    filtered = net_from_file.filter_models(best_r2=True)
+    assert len(filtered.GRN) == net_from_file.metadata['target_genes']
+
+    # Can also feed the live PyHLicorn Network instance directly back into SmallRegNet.
+    est_roundtrip = SmallRegNet(scoring='uniform', intercept=True, strength_grid=(0.1,))
+    est_roundtrip.fit_adaptation(r_adp, x_adp, prior_weights=net_from_obj)
+    assert est_roundtrip.weights_.shape == (4, 4)
+
+
+@pytest.mark.skipif(
+    not (ROOT / 'outputs/pyhlicorn_013_cutoff_cap_v1_pairs_full/BRCA/main/prior/attempt_01/network.json.gz').is_file(),
+    reason='Requires local frozen pyHLicorn 0.1.3 network output archive',
+)
+def test_load_pyhlicorn_prior_matches_registered_brca_weights():
+    raw_json = ROOT / 'outputs/pyhlicorn_013_cutoff_cap_v1_pairs_full/BRCA/main/prior/attempt_01/network.json.gz'
+    registered = pd.read_csv(
+        ROOT / 'outputs/pyhlicorn_pairs_cap_networks_v1/BRCA/main/prior/attempt_01/weights.csv',
+        index_col=0,
+    )
+    loaded = load_pyhlicorn_prior(
+        raw_json,
+        targets=registered.index.tolist(),
+        regulators=registered.columns.tolist(),
+    )
+    np.testing.assert_allclose(loaded.to_numpy(), registered.to_numpy(), rtol=1e-12, atol=1e-14)
+

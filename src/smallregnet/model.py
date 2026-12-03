@@ -1,11 +1,15 @@
 """High-level estimator API matching the SmallRegNet manuscript."""
+import gzip
+import json
 import math
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
 
 from .adaptation import select_genes, solve_anchored_weights
 from .metrics import edge_ranking_summary, normalized_ap
+from .network_inputs import load_pyhlicorn_prior
 from .reference_models import (
     DEFAULT_ENCODER_MODE,
     DEFAULT_LEARNING_RATE,
@@ -26,7 +30,18 @@ DEFAULT_STRENGTH_GRID = (1e-4, 1e-3, 1e-2, 0.03, 0.1, 0.3, 1.0, 10.0, 100.0)
 VALID_SCORING = ('vae', 'raw', 'reference_residual', 'uniform')
 
 
-def _coerce_prior(prior_weights):
+def _is_pyhlicorn_source(obj):
+    return isinstance(obj, (str, Path, dict)) or hasattr(obj, 'asdict')
+
+
+def _coerce_prior(prior_weights, *, targets=None, regulators=None):
+    if _is_pyhlicorn_source(prior_weights):
+        df = load_pyhlicorn_prior(prior_weights, targets=targets, regulators=regulators)
+        return (
+            df.to_numpy(dtype=float),
+            df.index.tolist(),
+            df.columns.tolist(),
+        )
     if isinstance(prior_weights, pd.DataFrame):
         return (
             prior_weights.to_numpy(dtype=float),
@@ -145,6 +160,8 @@ class SmallRegNet:
         self.selected_targets_ = None
         self.selected_strength_ = None
         self.cv_validation_mse_ = None
+        self.adaptation_r2_ = None
+        self.adaptation_rmse_ = None
 
     @classmethod
     def from_reference_model(
@@ -185,7 +202,9 @@ class SmallRegNet:
         progress=None,
     ):
         """Train the reference-population conditional VAE on reference cohort data."""
-        w0, t_ids, r_ids = _coerce_prior(prior_weights)
+        inferred_t = list(targets.columns) if isinstance(targets, pd.DataFrame) else None
+        inferred_r = list(regulators.columns) if isinstance(regulators, pd.DataFrame) else None
+        w0, t_ids, r_ids = _coerce_prior(prior_weights, targets=inferred_t, regulators=inferred_r)
         if w0.ndim != 2 or not w0.size or not np.isfinite(w0).all():
             raise ValueError('Finite nonempty target x TF prior_weights matrix required')
         self.prior_weights_ = w0.copy()
@@ -292,7 +311,9 @@ class SmallRegNet:
     ):
         """Adapt regulatory weights (and intercepts) to a small target cohort."""
         if prior_weights is not None:
-            w0, t_ids, r_ids = _coerce_prior(prior_weights)
+            inferred_t = self.target_ids_ or (list(targets.columns) if isinstance(targets, pd.DataFrame) else None)
+            inferred_r = self.regulator_ids_ or (list(regulators.columns) if isinstance(regulators, pd.DataFrame) else None)
+            w0, t_ids, r_ids = _coerce_prior(prior_weights, targets=inferred_t, regulators=inferred_r)
             if self.reference_model_ is not None and w0.shape != tuple(self.reference_model_.reference_prior.shape):
                 raise ValueError('prior_weights shape does not match fitted reference_model')
             self.prior_weights_ = w0.copy()
@@ -393,6 +414,13 @@ class SmallRegNet:
             allow_new_edges=self.allow_new_edges,
             target_count=n_targets,
         )
+        pred_adapt = r_arr @ weights.T + bias
+        mse_gene = np.mean(np.square(x_arr - pred_adapt), axis=0)
+        rmse_gene = np.sqrt(mse_gene)
+        tss_gene = np.mean(np.square(x_arr - x_arr.mean(axis=0)), axis=0)
+        ratio = np.divide(mse_gene, tss_gene, out=np.ones_like(mse_gene), where=tss_gene > 0.0)
+        r2_gene = 1.0 - ratio
+
         self.weights_ = weights
         self.delta_ = weights - prior
         self.intercept_ = bias
@@ -401,6 +429,8 @@ class SmallRegNet:
         self.selected_targets_ = selected
         self.selected_strength_ = selected_strength
         self.cv_validation_mse_ = cv_mse
+        self.adaptation_r2_ = r2_gene
+        self.adaptation_rmse_ = rmse_gene
         return self
 
     def fit(
@@ -418,6 +448,10 @@ class SmallRegNet:
         progress=None,
     ):
         """End-to-end fit: train reference CVAE (if applicable) and adapt to target cohort."""
+        if _is_pyhlicorn_source(prior_weights) and regulators_ref is None and targets_ref is None:
+            t_hint = list(targets_adapt.columns) if isinstance(targets_adapt, pd.DataFrame) else None
+            r_hint = list(regulators_adapt.columns) if isinstance(regulators_adapt, pd.DataFrame) else None
+            prior_weights = load_pyhlicorn_prior(prior_weights, targets=t_hint, regulators=r_hint)
         self.fit_reference(
             prior_weights,
             regulators_ref,
@@ -428,7 +462,7 @@ class SmallRegNet:
         return self.fit_adaptation(
             regulators_adapt,
             targets_adapt,
-            prior_weights=prior_weights,
+            prior_weights=None,
             strength=strength,
             sample_ids=sample_ids,
             sex=sex,
@@ -498,14 +532,28 @@ class SmallRegNet:
             return None
         return pd.Series(self.discrepancy_scores_, index=self.target_ids_, name='discrepancy_score')
 
+    def _resolved_ids(self):
+        if self.weights_ is None:
+            raise RuntimeError('SmallRegNet must be fitted first')
+        t_ids = (
+            list(self.target_ids_)
+            if self.target_ids_ is not None
+            else [f'target_{i}' for i in range(self.weights_.shape[0])]
+        )
+        r_ids = (
+            list(self.regulator_ids_)
+            if self.regulator_ids_ is not None
+            else [f'tf_{j}' for j in range(self.weights_.shape[1])]
+        )
+        return t_ids, r_ids
+
     def top_edge_changes(self, n=20):
         """Return a tidy table of the n largest regulatory weight changes |delta_ij|."""
         if self.delta_ is None:
             raise RuntimeError('SmallRegNet must be fitted first')
         if isinstance(n, bool) or not isinstance(n, int) or n <= 0:
             raise ValueError('Positive integer n required')
-        t_ids = self.target_ids_ if self.target_ids_ is not None else [f'target_{i}' for i in range(self.delta_.shape[0])]
-        r_ids = self.regulator_ids_ if self.regulator_ids_ is not None else [f'tf_{j}' for j in range(self.delta_.shape[1])]
+        t_ids, r_ids = self._resolved_ids()
         flat_abs = np.abs(self.delta_).ravel()
         count = min(n, flat_abs.size)
         order = np.argpartition(flat_abs, flat_abs.size - count)[-count:]
@@ -523,6 +571,209 @@ class SmallRegNet:
                 'abs_delta': float(abs(self.delta_[ti, rj])),
             })
         return pd.DataFrame(rows)
+
+    def gene_summary(self, *, cutoff=None):
+        """Return per-target adaptation diagnostics (intercepts, discrepancies, strengths, R2/RMSE)."""
+        t_ids, _ = self._resolved_ids()
+        eff_cutoff = self.support_tolerance if cutoff is None else float(cutoff)
+        if not math.isfinite(eff_cutoff) or eff_cutoff < 0:
+            raise ValueError('Nonnegative finite cutoff required')
+        n_regs = (np.abs(self.weights_) > eff_cutoff).sum(axis=1)
+        data = {
+            'gene_id': t_ids,
+            'intercept': self.intercept_.astype(float),
+            'discrepancy_score': (
+                self.discrepancy_scores_.astype(float)
+                if self.discrepancy_scores_ is not None
+                else np.full(len(t_ids), np.nan)
+            ),
+            'selected': self.selected_targets_.astype(bool),
+            'regularization_strength': self.regularization_strengths_.astype(float),
+            'n_regulators': n_regs.astype(int),
+            'r2': self.adaptation_r2_.astype(float),
+            'rmse': self.adaptation_rmse_.astype(float),
+        }
+        return pd.DataFrame(data)
+
+    def to_edge_list(self, cutoff=None, *, include_zeros=False):
+        """Export adapted TF->target edges as a tidy DataFrame.
+
+        By default retains edges with ``|weight| > support_tolerance`` (``1e-6``).
+        Pass ``cutoff=0.0`` or ``include_zeros=True`` to alter filtering.
+        """
+        t_ids, r_ids = self._resolved_ids()
+        if include_zeros:
+            eff_cutoff = -1.0 if cutoff is None else float(cutoff)
+        else:
+            eff_cutoff = self.support_tolerance if cutoff is None else float(cutoff)
+            if not math.isfinite(eff_cutoff) or eff_cutoff < 0:
+                raise ValueError('Nonnegative finite cutoff required')
+
+        if eff_cutoff < 0:
+            ti_idx, rj_idx = np.indices(self.weights_.shape)
+            ti_idx = ti_idx.ravel()
+            rj_idx = rj_idx.ravel()
+        else:
+            ti_idx, rj_idx = np.nonzero(np.abs(self.weights_) > eff_cutoff)
+
+        weights_flat = self.weights_[ti_idx, rj_idx].astype(float)
+        prior_flat = self.prior_weights_[ti_idx, rj_idx].astype(float)
+        delta_flat = self.delta_[ti_idx, rj_idx].astype(float)
+        order = np.argsort(np.abs(weights_flat))[::-1]
+        ti_idx = ti_idx[order]
+        rj_idx = rj_idx[order]
+        weights_flat = weights_flat[order]
+        prior_flat = prior_flat[order]
+        delta_flat = delta_flat[order]
+
+        directions = np.where(
+            weights_flat > 0.0,
+            'activator',
+            np.where(weights_flat < 0.0, 'repressor', 'zero'),
+        )
+        return pd.DataFrame({
+            'regulator': [r_ids[j] for j in rj_idx],
+            'target': [t_ids[i] for i in ti_idx],
+            'weight': weights_flat,
+            'prior_weight': prior_flat,
+            'delta': delta_flat,
+            'direction': directions,
+        })
+
+    def to_pyhlicorn_dict(self, *, cutoff=None):
+        """Serialize the adapted GRN into PyHLicorn's native network JSON schema.
+
+        Positive adapted weights populate ``coact`` / ``Coef_Acts`` and negative adapted
+        weights populate ``corep`` / ``Coef_Reps`` alongside per-target ``R2``, ``RMSE``,
+        ``adjlist`` (``bygene`` and ``bytf``), ``metadata``, and ``inferenceParameters``.
+        """
+        t_ids, r_ids = self._resolved_ids()
+        eff_cutoff = self.support_tolerance if cutoff is None else float(cutoff)
+        if not math.isfinite(eff_cutoff) or eff_cutoff < 0:
+            raise ValueError('Nonnegative finite cutoff required')
+
+        grn_rows = []
+        bygene = {}
+        bytf = {}
+        total_interactions = 0
+
+        for ti, target in enumerate(t_ids):
+            row_w = self.weights_[ti]
+            active_cols = np.flatnonzero(np.abs(row_w) > eff_cutoff)
+            if not active_cols.size:
+                continue
+            coact, corep, coef_acts, coef_reps = [], [], [], []
+            for rj in active_cols:
+                val = float(row_w[rj])
+                tf = r_ids[rj]
+                if val > 0.0:
+                    coact.append(tf)
+                    coef_acts.append(val)
+                elif val < 0.0:
+                    corep.append(tf)
+                    coef_reps.append(val)
+                entry = bytf.setdefault(tf, {'act': [], 'rep': []})
+                entry['act' if val > 0.0 else 'rep'].append(target)
+            bygene[target] = {'act': list(coact), 'rep': list(corep)}
+            total_interactions += len(coact) + len(corep)
+            grn_rows.append({
+                'Target': target,
+                'coact': coact,
+                'corep': corep,
+                'Coef_Acts': coef_acts,
+                'Coef_Reps': coef_reps,
+                'Coef_coActs': None,
+                'Coef_coReps': None,
+                'R2': float(self.adaptation_r2_[ti]),
+                'RMSE': float(self.adaptation_rmse_[ti]),
+            })
+
+        return {
+            'metadata': {
+                'gene_list': len(t_ids),
+                'tf_list': len(r_ids),
+                'transcription_factors': len(bytf),
+                'target_genes': len(bygene),
+                'interactions': int(total_interactions),
+                'source_framework': 'SmallRegNet',
+                'cutoff': eff_cutoff,
+            },
+            'GRN': grn_rows,
+            'GRN_columns': [
+                'Target',
+                'coact',
+                'corep',
+                'Coef_Acts',
+                'Coef_Reps',
+                'Coef_coActs',
+                'Coef_coReps',
+                'R2',
+                'RMSE',
+            ],
+            'inferenceParameters': {
+                'method': 'SmallRegNet',
+                'scoring': self.scoring,
+                'intercept': self.intercept,
+                'gated': self.gated,
+                'selected_strength': float(self.selected_strength_),
+                'adaptive_gamma': self.adaptive_gamma,
+                'epsilon': self.epsilon,
+                'support_tolerance': self.support_tolerance,
+                'cutoff': eff_cutoff,
+            },
+            'adjlist': {'bygene': bygene, 'bytf': bytf},
+            'coregs': None,
+            'coregsinfo': None,
+        }
+
+    def to_pyhlicorn_network(self, *, cutoff=None):
+        """Convert the adapted GRN into a ``pyhlicorn.Network`` object."""
+        try:
+            from pyhlicorn.core.network import Network
+        except ImportError as exc:
+            raise ImportError(
+                'pyhlicorn is required for to_pyhlicorn_network(); '
+                'install it with `pip install "smallregnet[inference]"` or use export_pyhlicorn_json().'
+            ) from exc
+        return Network.fromdict(self.to_pyhlicorn_dict(cutoff=cutoff))
+
+    def export_pyhlicorn_json(self, path, *, cutoff=None, indent=4):
+        """Write the adapted GRN in PyHLicorn JSON format (``.json`` or ``.json.gz``)."""
+        dest = Path(path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        payload = self.to_pyhlicorn_dict(cutoff=cutoff)
+        if dest.suffix == '.gz' or str(dest).endswith('.json.gz'):
+            with gzip.open(dest, 'wt', encoding='utf-8') as handle:
+                json.dump(payload, handle, indent=indent, allow_nan=False)
+        else:
+            with dest.open('w', encoding='utf-8') as handle:
+                json.dump(payload, handle, indent=indent, allow_nan=False)
+        return dest
+
+    def export_network(self, output_dir, *, cutoff=None, prefix='adapted', include_pyhlicorn_json=True):
+        """Export adapted weights matrix, edge list, gene summary, and PyHLicorn JSON."""
+        t_ids, r_ids = self._resolved_ids()
+        out = Path(output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+
+        weights_path = out / f'{prefix}_weights.csv'
+        edgelist_path = out / f'{prefix}_edgelist.csv'
+        summary_path = out / f'{prefix}_gene_summary.csv'
+
+        pd.DataFrame(self.weights_, index=t_ids, columns=r_ids).to_csv(weights_path, lineterminator='\n')
+        self.to_edge_list(cutoff=cutoff).to_csv(edgelist_path, index=False, lineterminator='\n')
+        self.gene_summary(cutoff=cutoff).to_csv(summary_path, index=False, lineterminator='\n')
+
+        exported = {
+            'weights': weights_path,
+            'edgelist': edgelist_path,
+            'gene_summary': summary_path,
+        }
+        if include_pyhlicorn_json:
+            exported['pyhlicorn_json'] = self.export_pyhlicorn_json(
+                out / f'{prefix}_network.json.gz', cutoff=cutoff, indent=None,
+            )
+        return exported
 
 
 def adapt_network(

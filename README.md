@@ -96,7 +96,22 @@ uniform = SmallRegNet(scoring="uniform", intercept=True, gated=False)
 uniform.fit_adaptation(r_adapt, x_adapt, prior_weights=prior_weights)
 ```
 
-### 3. Supported Manuscript Variants & Solvers
+### 3. Exporting the Adapted Network & PyHLicorn Interoperability
+
+`SmallRegNet` reads `PyHLicorn` GRNs (`network.json`, `network.json.gz`, or `pyhlicorn.Network`) via `load_pyhlicorn_prior(...)` (or directly as `prior_weights`) and exports the adapted network in matrix, edge-list, summary, and `PyHLicorn`-compatible JSON formats:
+
+```python
+# Export full weight matrix, filtered edge list (|w| > 1e-6), gene summary, and network.json.gz
+files = model.export_network("results/adapted_brca", cutoff=1e-6, prefix="tumor")
+
+# Individual in-memory or standalone exports
+edges_df = model.to_edge_list(cutoff=1e-4)
+gene_df = model.gene_summary(cutoff=1e-4)
+model.export_pyhlicorn_json("results/adapted_network.json.gz", cutoff=1e-6)
+net = model.to_pyhlicorn_network(cutoff=1e-6)  # requires smallregnet[inference]
+```
+
+### 4. Supported Manuscript Variants & Solvers
 
 All methodological variants evaluated in Table 2 of the manuscript are available directly through `SmallRegNet(...)`:
 

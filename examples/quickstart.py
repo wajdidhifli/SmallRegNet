@@ -75,6 +75,13 @@ def main():
     print(f"Selected mu0={vae_model.selected_strength_:g}, nAP={vae_eval['nAP']:.4f}, held-out MSE={vae_mse:.4f}")
     print("\nTop 5 adapted edge changes (|delta_ij|):")
     print(vae_model.top_edge_changes(5).to_string(index=False))
+    print("\nTop 5 adapted edges in edge-list export (|weight| > 1e-6):")
+    print(vae_model.to_edge_list(cutoff=1e-6).head(5).to_string(index=False))
+
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmpdir:
+        exported = vae_model.export_network(tmpdir, cutoff=1e-6, prefix="demo")
+        print("\nExported artifacts:", {k: v.name for k, v in exported.items()})
 
     print("\n=== Uniform Anchor (VAE-free + intercept) ===")
     print(f"Selected mu0={uniform_model.selected_strength_:g}, nAP={uni_eval['nAP']:.4f}, held-out MSE={uni_mse:.4f}")
